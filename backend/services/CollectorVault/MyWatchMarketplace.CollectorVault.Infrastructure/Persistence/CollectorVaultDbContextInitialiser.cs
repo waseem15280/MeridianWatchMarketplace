@@ -30,7 +30,7 @@ public class CollectorVaultDbContextInitialiser
                 }
 
                 await _context.Database.ExecuteSqlRawAsync(
-                    @"ALTER TABLE ""VaultWatches"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN ""UserId"" ~ '^[0-9]+$' THEN ""UserId""::integer ELSE 1 END);"
+                    @"ALTER TABLE ""VaultWatches"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN (""UserId""::text) ~ '^[0-9]+$' THEN (""UserId""::text)::integer ELSE 1 END);"
                 );
             }
 

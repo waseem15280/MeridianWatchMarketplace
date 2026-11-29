@@ -31,8 +31,8 @@ public class CustomerOrdersDbContextInitialiser
 
                 await _context.Database.ExecuteSqlRawAsync(
                     @"DROP TABLE IF EXISTS ""BuyerOffers"";
-                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 4 END);
-                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 1 END);"
+                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN (""BuyerId""::text) ~ '^[0-9]+$' THEN (""BuyerId""::text)::integer ELSE 4 END);
+                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN (""SellerId""::text) ~ '^[0-9]+$' THEN (""SellerId""::text)::integer ELSE 1 END);"
                 );
             }
 

@@ -26,8 +26,8 @@ public class ServiceCenterDbContextInitialiser
             {
                 await _context.Database.EnsureCreatedAsync();
                 await _context.Database.ExecuteSqlRawAsync(
-                    @"ALTER TABLE ""ServiceRequests"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN ""UserId"" ~ '^[0-9]+$' THEN ""UserId""::integer ELSE 1 END);
-                      ALTER TABLE ""ServiceRequestAuditLogs"" ALTER COLUMN ""TriggeredByUserId"" TYPE integer USING (CASE WHEN ""TriggeredByUserId"" ~ '^[0-9]+$' THEN ""TriggeredByUserId""::integer ELSE 1 END);"
+                    @"ALTER TABLE ""ServiceRequests"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN (""UserId""::text) ~ '^[0-9]+$' THEN (""UserId""::text)::integer ELSE 1 END);
+                      ALTER TABLE ""ServiceRequestAuditLogs"" ALTER COLUMN ""TriggeredByUserId"" TYPE integer USING (CASE WHEN (""TriggeredByUserId""::text) ~ '^[0-9]+$' THEN (""TriggeredByUserId""::text)::integer ELSE 1 END);"
                 );
             }
 

@@ -32,7 +32,7 @@ public class MarketplaceDbContextInitialiser
                 await _context.Database.ExecuteSqlRawAsync(
                     @"ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerKycDone"" boolean NOT NULL DEFAULT false;
                       ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerPhone"" character varying(50) NULL;
-                      ALTER TABLE ""WatchListings"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 16 END);"
+                      ALTER TABLE ""WatchListings"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN (""SellerId""::text) ~ '^[0-9]+$' THEN (""SellerId""::text)::integer ELSE 16 END);"
                 );
             }
 

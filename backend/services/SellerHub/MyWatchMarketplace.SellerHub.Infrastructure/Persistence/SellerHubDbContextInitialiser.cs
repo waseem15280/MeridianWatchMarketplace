@@ -32,8 +32,8 @@ public class SellerHubDbContextInitialiser
                 await _context.Database.ExecuteSqlRawAsync(
                     @"ALTER TABLE ""SellerProfiles"" ADD COLUMN IF NOT EXISTS ""IsKycDone"" boolean NOT NULL DEFAULT false;
                       DROP TABLE IF EXISTS ""SellerOfferNegotiations"";
-                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 1 END);
-                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 4 END);"
+                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN (""SellerId""::text) ~ '^[0-9]+$' THEN (""SellerId""::text)::integer ELSE 1 END);
+                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN (""BuyerId""::text) ~ '^[0-9]+$' THEN (""BuyerId""::text)::integer ELSE 4 END);"
                 );
             }
 

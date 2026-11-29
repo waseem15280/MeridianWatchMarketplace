@@ -30,7 +30,7 @@ public class BuyerWishlistDbContextInitialiser
                 }
 
                 await _context.Database.ExecuteSqlRawAsync(
-                    @"ALTER TABLE ""WishlistItems"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 1 END);"
+                    @"ALTER TABLE ""WishlistItems"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN (""BuyerId""::text) ~ '^[0-9]+$' THEN (""BuyerId""::text)::integer ELSE 1 END);"
                 );
             }
 

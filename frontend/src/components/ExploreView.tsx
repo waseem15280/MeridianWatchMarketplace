@@ -35,10 +35,10 @@ export const ExploreView: React.FC = () => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   return (
-    <div id="explore-view" className="space-y-8 pb-16">
+    <div id="explore-view" className="space-y-5 pb-16">
       {/* Editorial Luxury Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#EDE8E0] border border-[#DDD6CB] p-6 md:p-10 shadow-sm">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#EDE8E0] via-[#EDE8E0]/90 to-transparent z-0 pointer-events-none" />
+      <div className="relative rounded-2xl overflow-hidden bg-[#EDE8E0] border border-[#DDD6CB] p-4 md:p-5 shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#EDE8E0] via-[#EDE8E0]/92 to-transparent z-0 pointer-events-none" />
         <div
           className="absolute right-0 top-0 bottom-0 w-full md:w-1/2 opacity-35 bg-cover bg-center pointer-events-none"
           style={{
@@ -46,30 +46,32 @@ export const ExploreView: React.FC = () => {
           }}
         />
 
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C5A880]/25 border border-[#C5A880]/60 text-[#78592A] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-[#967139]" />
-            <span>Expert Authenticity Check also available</span>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="max-w-2xl space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C5A880]/25 border border-[#C5A880]/60 text-[#78592A] text-[11px] font-semibold">
+              <Sparkles className="w-3 h-3 text-[#967139]" />
+              <span>Expert Authenticity Check also available</span>
+            </div>
+
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-[#1C1917] font-serif leading-snug">
+              The Heritage Club of Sellers & Collectors: Show your timepieces with Confidence
+            </h1>
+
+            <p className="text-xs text-[#57534E] leading-snug">
+              Trade rare vintage and modern timepieces directly between verified sellers and private collectors, backed by expert authentication and escrow protection (feature under development).
+            </p>
           </div>
-
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-[#1C1917] font-serif leading-tight">
-            The Heritage Club of Sellers & Collectors: Show your timepieces with Confidence
-          </h1>
-
-          <p className="text-sm md:text-base text-[#57534E] leading-relaxed">
-            Trade rare vintage and modern timepieces directly between verified sellers and private collectors. Every transaction backed by expert watch collector authentication and escrow protection(feature under development).
-          </p>
 
           {/* Quick action buttons */}
           {(isFeatureEnabled('sellerHub') || isFeatureEnabled('collectorVault')) && (
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               {isFeatureEnabled('sellerHub') && (
                 <button
                   id="hero-sell-watch-btn"
                   onClick={() => setActiveTab('seller-hub')}
-                  className="bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] px-5 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
+                  className="bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm"
                 >
-                  <Store className="w-4 h-4 text-[#C5A880]" />
+                  <Store className="w-3.5 h-3.5 text-[#C5A880]" />
                   <span>Seller Hub</span>
                 </button>
               )}
@@ -77,9 +79,9 @@ export const ExploreView: React.FC = () => {
               {isFeatureEnabled('collectorVault') && (
                 <button
                   onClick={() => setActiveTab('collection')}
-                  className="bg-[#FAF8F5] hover:bg-[#FFFFFF] text-[#1C1917] border border-[#D8D0C5] px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 shadow-2xs"
+                  className="bg-[#FAF8F5] hover:bg-[#FFFFFF] text-[#1C1917] border border-[#D8D0C5] px-4 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 shadow-2xs"
                 >
-                  <Box className="w-4 h-4 text-[#967139]" />
+                  <Box className="w-3.5 h-3.5 text-[#967139]" />
                   <span>Manage Personal Vault</span>
                 </button>
               )}
@@ -88,36 +90,27 @@ export const ExploreView: React.FC = () => {
         </div>
 
         {/* Feature Badges Ticker */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[#DDD6CB] relative z-10 text-xs">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#967139] shrink-0" />
-            <div>
-              <div className="font-bold text-[#1C1917]">100% Escrow Protection</div>
-              <div className="text-[11px] text-[#78716C]">Funds released after seller inspection</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3.5 pt-3 border-t border-[#DDD6CB] relative z-10 text-xs">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#967139] shrink-0" />
+            <div className="leading-tight">
+              <span className="font-bold text-[#1C1917]">Contact with seller LIVE</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Award className="w-5 h-5 text-[#967139] shrink-0" />
-            <div>
-              <div className="font-bold text-[#1C1917]">Verified Seller Ratings</div>
-              <div className="text-[11px] text-[#78716C]">Buyer reviews with authentic feedback</div>
+          <div className="flex items-center gap-2">
+            <Award className="w-4 h-4 text-[#967139] shrink-0" />
+            <div className="leading-tight">
+              <span className="font-bold text-[#1C1917]">Verified Seller Ratings</span>
+              <span className="text-[11px] text-[#78716C] block">Buyer reviews with authentic feedback</span>
             </div>
           </div>
 
-          {/* <div className="flex items-center gap-3">
-            <TrendingUp className="w-5 h-5 text-[#967139] shrink-0" />
-            <div>
-              <div className="font-bold text-[#1C1917]">Live Valuation Index</div>
-              <div className="text-[11px] text-[#78716C]">Real-time reference pricing tracking</div>
-            </div>
-          </div> */}
-
-          <div className="flex items-center gap-3">
-            <Layers className="w-5 h-5 text-[#967139] shrink-0" />
-            <div>
-              <div className="font-bold text-[#1C1917]">Personal Vault Manager</div>
-              <div className="text-[11px] text-[#78716C]">Show your collected timepieces</div>
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#967139] shrink-0" />
+            <div className="leading-tight">
+              <span className="font-bold text-[#1C1917]">Personal Vault Manager</span>
+              <span className="text-[11px] text-[#78716C] block">Show your collected timepieces</span>
             </div>
           </div>
         </div>
