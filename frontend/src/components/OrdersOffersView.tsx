@@ -111,7 +111,7 @@ export const OrdersOffersView: React.FC = () => {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5DFD5]">
                       <div>
                         <div className="text-[11px] font-mono text-[#78716C]">
-                          ORDER ID: <span className="text-[#1C1917] font-bold">{order.id}</span> • Placed {new Date(order.createdAt).toLocaleDateString()}
+                          Placed {new Date(order.createdAt).toLocaleDateString()}
                         </div>
                         <div className="text-xs text-[#57534E] mt-0.5 flex items-center gap-2">
                           <span>Seller:</span>

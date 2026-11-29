@@ -405,9 +405,6 @@ export const RoleManagementView: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2.5 flex-wrap">
                           <h2 className="text-lg font-serif font-bold text-[#1C1917]">{role.name}</h2>
-                          <code className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#EDE8E0] text-[#57534E] font-semibold">
-                            id: {role.id}
-                          </code>
                           {role.isSystem ? (
                             <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-emerald-800 bg-emerald-100/70 border border-emerald-200 px-2 py-0.5 rounded-full">
                               System Preset
@@ -747,8 +744,7 @@ export const RoleManagementView: React.FC = () => {
             </div>
 
             <p className="text-xs text-[#78716C] leading-relaxed">
-              Are you sure you want to delete role <strong>"{roleToDelete.name}"</strong> (slug:{' '}
-              <code className="font-mono text-[#1C1917]">{roleToDelete.id}</code>)? Any users or personas assigned to this role will lose its custom permissions and fall back to baseline.
+              Are you sure you want to delete role <strong>"{roleToDelete.name}"</strong>? Any users or personas assigned to this role will lose its custom permissions and fall back to baseline.
             </p>
 
             <div className="flex justify-end gap-2.5 pt-3 border-t border-[#DDD6CB]">

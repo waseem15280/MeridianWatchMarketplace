@@ -412,7 +412,7 @@ export const ServiceCenterView: React.FC = () => {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-mono font-bold text-[#85642F]">
-                        TICKET #{req.id}
+                        SERVICE REQUEST
                       </span>
                       <span className="text-xs text-[#A8A29E]">•</span>
                       <span className="text-xs text-[#78716C] flex items-center gap-1">
@@ -534,7 +534,7 @@ export const ServiceCenterView: React.FC = () => {
                     </span>
                     {isServiceExecutive ? (
                       <div className="text-[#1C1917] space-y-0.5">
-                        <div className="font-bold">{req.customerName} (User #{req.userId})</div>
+                        <div className="font-bold">{req.customerName}</div>
                         {req.customerEmail && <div className="text-[#78716C]">{req.customerEmail}</div>}
                         {req.customerPhone && <div className="text-[#78716C]">{req.customerPhone}</div>}
                       </div>

@@ -349,7 +349,7 @@ export const SellerConnectChatModal: React.FC = () => {
               <div className="flex items-center gap-1.5 text-[11px] text-[#78716C]">
                 <Smartphone className="w-3.5 h-3.5 text-[#967139]" />
                 <span>
-                  Routing to: <strong className="text-[#1C1917]">{chatWatch.sellerName}</strong>'s Mobile (ID: #{chatWatch.sellerId})
+                  Routing to: <strong className="text-[#1C1917]">{chatWatch.sellerName}</strong>'s Mobile
                 </span>
               </div>
             </div>

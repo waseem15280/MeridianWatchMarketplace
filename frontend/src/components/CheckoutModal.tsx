@@ -274,7 +274,7 @@ export const CheckoutModal: React.FC = () => {
                   Funds are secured in Chronos Escrow. The watch has also been automatically added to your private Watch Vault!
                 </p>
                 <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#FFFFFF] border border-[#E5DFD5] text-xs font-mono text-[#967139]">
-                  Order Reference: {completedOrder.id}
+                  Escrow Tracking: {completedOrder.trackingNumber}
                 </div>
               </div>
 

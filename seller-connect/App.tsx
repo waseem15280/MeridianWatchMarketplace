@@ -946,7 +946,7 @@ export default function App() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.personaCardName}>{s.name}</Text>
                   <Text style={styles.personaCardMeta}>
-                    Seller ID: #{s.id} • {s.location || 'Boutique'}
+                    {s.location || 'Boutique'}
                   </Text>
                   <Text style={styles.personaCardKyc}>
                     {s.isKycDone ? '✅ KYC Verified (Buy Button)' : '⚠️ KYC Pending (Chat with Seller)'}
@@ -1123,7 +1123,7 @@ export default function App() {
             </View>
             <View style={styles.kycPendingBadge}>
               <Text style={styles.kycPendingBadgeText}>
-                Seller #{activeSeller.id}
+                {activeSeller.isKycDone ? 'KYC Verified' : 'KYC Pending'}
               </Text>
             </View>
           </View>
@@ -1257,7 +1257,7 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.appTitle}>Seller Connect</Text>
                 <Text style={styles.appSubtitle} numberOfLines={1}>
-                  {activeSeller.name} • ID: #{activeSeller.id}
+                  {activeSeller.name}
                 </Text>
               </View>
 
@@ -1374,7 +1374,6 @@ export default function App() {
               <Text style={styles.sectionHeading}>Active Seller Persona</Text>
               <View style={styles.profileCard}>
                 <Text style={styles.profileName}>{activeSeller.name}</Text>
-                <Text style={styles.profileDetail}>Seller ID: #{activeSeller.id}</Text>
                 <Text style={styles.profileDetail}>Email: {activeSeller.email}</Text>
                 <Text style={styles.profileDetail}>
                   Location: {activeSeller.location || 'Boutique Studio'}
@@ -1415,7 +1414,7 @@ export default function App() {
                           {s.name}
                         </Text>
                         <Text style={styles.sellerSwitchMeta}>
-                          ID: #{s.id} • {s.location || 'Location'}
+                          {s.location || 'Location'}
                         </Text>
                       </View>
                       {activeSeller.id === s.id && (

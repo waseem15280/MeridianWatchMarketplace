@@ -664,7 +664,6 @@ export const UserManagementView: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-sm text-[#1C1917]">{user.username}</span>
-                          <span className="text-[11px] font-mono text-[#8C7D70]">ID #{user.id}</span>
                           
                           {/* Active / Inactive Badge */}
                           <button
@@ -1265,7 +1264,6 @@ export const UserManagementView: React.FC = () => {
             <div className="bg-rose-50 p-4 rounded-2xl border border-rose-200 text-xs text-[#1C1917] space-y-1.5">
               <div><strong>Username:</strong> @{userToDelete.username}</div>
               <div><strong>Email:</strong> {userToDelete.email}</div>
-              <div><strong>User ID:</strong> #{userToDelete.id}</div>
               <div><strong>Personas affected:</strong> {(userToDelete.accounts || []).length} personas will be deleted</div>
             </div>
 
