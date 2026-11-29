@@ -4,7 +4,7 @@ namespace MyWatchMarketplace.marketplace.Domain.Entities;
 
 public class WatchListing : BaseAuditableEntity<int>
 {
-    public string SellerId { get; set; } = string.Empty;
+    public int SellerId { get; set; }
 
     public string SellerName { get; set; } = string.Empty;
 

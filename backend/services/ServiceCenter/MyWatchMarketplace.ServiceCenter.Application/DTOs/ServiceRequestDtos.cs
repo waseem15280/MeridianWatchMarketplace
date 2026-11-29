@@ -4,7 +4,7 @@ namespace MyWatchMarketplace.ServiceCenter.Application.DTOs;
 
 public record ServiceRequestDto(
     int Id,
-    string UserId,
+    int UserId,
     string CustomerName,
     string? CustomerEmail,
     string? CustomerPhone,
@@ -33,7 +33,7 @@ public record ServiceRequestAuditLogDto(
     ServiceWorkflowState FromState,
     ServiceWorkflowState ToState,
     string Action,
-    string TriggeredByUserId,
+    int TriggeredByUserId,
     string TriggeredByName,
     string TriggeredByRole,
     string? Notes,
@@ -41,7 +41,7 @@ public record ServiceRequestAuditLogDto(
 );
 
 public record CreateServiceRequestDto(
-    string UserId,
+    int UserId,
     string CustomerName,
     string? CustomerEmail,
     string? CustomerPhone,
@@ -56,7 +56,7 @@ public record CreateServiceRequestDto(
 public record TransitionRequestDto(
     string TargetState,
     string Action,
-    string UserId,
+    int UserId,
     string UserName,
     string UserRole,
     decimal? EstimatedPrice,

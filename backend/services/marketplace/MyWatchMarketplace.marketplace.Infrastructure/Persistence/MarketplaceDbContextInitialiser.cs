@@ -31,7 +31,8 @@ public class MarketplaceDbContextInitialiser
 
                 await _context.Database.ExecuteSqlRawAsync(
                     @"ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerKycDone"" boolean NOT NULL DEFAULT false;
-                      ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerPhone"" character varying(50) NULL;"
+                      ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerPhone"" character varying(50) NULL;
+                      ALTER TABLE ""WatchListings"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 16 END);"
                 );
             }
 
@@ -56,7 +57,7 @@ public class MarketplaceDbContextInitialiser
             new()
             {
                 Id = 1,
-                SellerId = "7",
+                SellerId = 7,
                 SellerName = "Geneva Horology Gallery",
                 SellerRating = 4.95,
                 SellerReviewCount = 48,
@@ -100,7 +101,7 @@ public class MarketplaceDbContextInitialiser
             new()
             {
                 Id = 2,
-                SellerId = "9",
+                SellerId = 9,
                 SellerName = "Ginza Chrono Vault",
                 SellerRating = 4.98,
                 SellerReviewCount = 65,
@@ -142,7 +143,7 @@ public class MarketplaceDbContextInitialiser
             new()
             {
                 Id = 3,
-                SellerId = "8",
+                SellerId = 8,
                 SellerName = "Crown & Caliber Atelier",
                 SellerRating = 4.88,
                 SellerReviewCount = 32,

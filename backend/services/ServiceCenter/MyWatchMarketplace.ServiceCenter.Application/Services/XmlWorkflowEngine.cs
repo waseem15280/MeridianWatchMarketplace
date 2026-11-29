@@ -46,7 +46,7 @@ public class XmlWorkflowEngine : IWorkflowEngine
         // Check ownership if required
         if (string.Equals(matchingTransition.AllowedFor, "owner", StringComparison.OrdinalIgnoreCase))
         {
-            var isOwner = string.Equals(request.UserId, transition.UserId, StringComparison.OrdinalIgnoreCase);
+            var isOwner = request.UserId == transition.UserId;
             var isAdmin = string.Equals(normalizedUserRole, "admin", StringComparison.OrdinalIgnoreCase);
             if (!isOwner && !isAdmin)
             {

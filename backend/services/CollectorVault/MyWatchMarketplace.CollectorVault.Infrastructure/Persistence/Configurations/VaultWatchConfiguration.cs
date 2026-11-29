@@ -13,7 +13,7 @@ public class VaultWatchConfiguration : IEntityTypeConfiguration<VaultWatch>
         builder.HasKey(w => w.Id);
         builder.Property(w => w.Id).ValueGeneratedOnAdd();
 
-        builder.Property(w => w.UserId).HasMaxLength(64).IsRequired();
+        builder.Property(w => w.UserId).IsRequired();
         builder.Property(w => w.Brand).HasMaxLength(100).IsRequired();
         builder.Property(w => w.Model).HasMaxLength(150).IsRequired();
         builder.Property(w => w.ReferenceNumber).HasMaxLength(100).IsRequired();

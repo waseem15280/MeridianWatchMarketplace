@@ -28,6 +28,10 @@ public class BuyerWishlistDbContextInitialiser
                 {
                     await _context.Database.MigrateAsync();
                 }
+
+                await _context.Database.ExecuteSqlRawAsync(
+                    @"ALTER TABLE ""WishlistItems"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 1 END);"
+                );
             }
 
             await SeedAsync();
@@ -51,7 +55,7 @@ public class BuyerWishlistDbContextInitialiser
             new()
             {
                 Id = 1,
-                BuyerId = "1",
+                BuyerId = 1,
                 ListingId = 1,
                 WatchBrand = "Rolex",
                 WatchModel = "Cosmograph Daytona \"Panda\"",
@@ -63,7 +67,7 @@ public class BuyerWishlistDbContextInitialiser
             new()
             {
                 Id = 2,
-                BuyerId = "1",
+                BuyerId = 1,
                 ListingId = 2,
                 WatchBrand = "Patek Philippe",
                 WatchModel = "Nautilus Blue Dial",

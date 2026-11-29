@@ -5,7 +5,7 @@ namespace MyWatchMarketplace.BuyerWishlist.Domain.Entities;
 
 public class WishlistItem : BaseAuditableEntity<int>
 {
-    public string BuyerId { get; set; } = string.Empty;
+    public int BuyerId { get; set; }
 
     public int ListingId { get; set; }
 

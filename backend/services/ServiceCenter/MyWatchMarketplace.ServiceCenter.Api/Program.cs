@@ -76,7 +76,7 @@ api.MapGet("/workflow/definition", (IWorkflowEngine engine) =>
 });
 
 // List service requests
-api.MapGet("/", async (string? userId, string? role, ServiceCenterDbContext db) =>
+api.MapGet("/", async (int? userId, string? role, ServiceCenterDbContext db) =>
 {
     var query = db.ServiceRequests
         .Include(s => s.AuditLogs.OrderByDescending(a => a.Timestamp))
@@ -88,12 +88,12 @@ api.MapGet("/", async (string? userId, string? role, ServiceCenterDbContext db) 
     if (!isExecutiveOrAdmin)
     {
         // End user sees only their own requests
-        if (string.IsNullOrWhiteSpace(userId))
+        if (!userId.HasValue || userId.Value <= 0)
         {
             return Results.Ok(new List<ServiceRequestDto>());
         }
 
-        query = query.Where(s => s.UserId == userId);
+        query = query.Where(s => s.UserId == userId.Value);
     }
 
     var requests = await query
@@ -120,7 +120,7 @@ api.MapGet("/{id:int}", async (int id, ServiceCenterDbContext db) =>
 // Create new service request (End User)
 api.MapPost("/", async (CreateServiceRequestDto dto, ServiceCenterDbContext db) =>
 {
-    if (string.IsNullOrWhiteSpace(dto.UserId) ||
+    if (dto.UserId <= 0 ||
         string.IsNullOrWhiteSpace(dto.WatchBrand) ||
         string.IsNullOrWhiteSpace(dto.WatchModel))
     {

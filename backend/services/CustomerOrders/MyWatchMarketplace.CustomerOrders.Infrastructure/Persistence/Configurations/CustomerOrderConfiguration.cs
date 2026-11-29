@@ -14,9 +14,9 @@ public class CustomerOrderConfiguration : IEntityTypeConfiguration<CustomerOrder
         builder.Property(o => o.Id).ValueGeneratedOnAdd();
 
         builder.Property(o => o.ListingId).IsRequired();
-        builder.Property(o => o.BuyerId).HasMaxLength(64).IsRequired();
+        builder.Property(o => o.BuyerId).IsRequired();
         builder.Property(o => o.BuyerName).HasMaxLength(100).IsRequired();
-        builder.Property(o => o.SellerId).HasMaxLength(64).IsRequired();
+        builder.Property(o => o.SellerId).IsRequired();
         builder.Property(o => o.SellerName).HasMaxLength(100).IsRequired();
 
         builder.Property(o => o.WatchModel).HasMaxLength(150).IsRequired();

@@ -129,13 +129,13 @@ sellerApi.MapPut("/profiles/{userId:int}", async (int userId, UpdateSellerProfil
 });
 
 // 4. GET /api/seller-hub/reviews?sellerId={sellerId}
-sellerApi.MapGet("/reviews", async (string? sellerId, SellerHubDbContext db) =>
+sellerApi.MapGet("/reviews", async (int? sellerId, SellerHubDbContext db) =>
 {
     var query = db.SellerReviews.AsNoTracking().AsQueryable();
 
-    if (!string.IsNullOrWhiteSpace(sellerId))
+    if (sellerId.HasValue && sellerId.Value > 0)
     {
-        query = query.Where(r => r.SellerId == sellerId);
+        query = query.Where(r => r.SellerId == sellerId.Value);
     }
 
     var reviews = await query.OrderByDescending(r => r.Date)
@@ -179,17 +179,14 @@ sellerApi.MapPost("/reviews", async (CreateSellerReviewRequest request, SellerHu
     db.SellerReviews.Add(review);
     await db.SaveChangesAsync();
 
-    // Recompute seller rating if seller ID is numeric
-    if (int.TryParse(request.SellerId, out var sIntId))
+    // Recompute seller rating
+    var seller = await db.SellerProfiles.FirstOrDefaultAsync(p => p.Id == request.SellerId);
+    if (seller is not null)
     {
-        var seller = await db.SellerProfiles.FirstOrDefaultAsync(p => p.Id == sIntId);
-        if (seller is not null)
-        {
-            var allRatings = await db.SellerReviews.Where(r => r.SellerId == request.SellerId).Select(r => r.Rating).ToListAsync();
-            seller.Rating = Math.Round(allRatings.Average(), 2);
-            seller.ReviewCount = allRatings.Count;
-            await db.SaveChangesAsync();
-        }
+        var allRatings = await db.SellerReviews.Where(r => r.SellerId == request.SellerId).Select(r => r.Rating).ToListAsync();
+        seller.Rating = Math.Round(allRatings.Average(), 2);
+        seller.ReviewCount = allRatings.Count;
+        await db.SaveChangesAsync();
     }
 
     return Results.Created($"/api/seller-hub/reviews/{review.Id}", review);
@@ -209,14 +206,11 @@ sellerApi.MapPost("/reviews/{reviewId:int}/reply", async (int reviewId, ReviewRe
 // 7. POST /api/seller-hub/sales-count (INTER-SERVICE: Called by CustomerOrders when order is completed)
 sellerApi.MapPost("/sales-count", async (SellerSaleNotificationRequest request, SellerHubDbContext db) =>
 {
-    if (int.TryParse(request.SellerId, out var sIntId))
+    var seller = await db.SellerProfiles.FirstOrDefaultAsync(p => p.Id == request.SellerId);
+    if (seller is not null)
     {
-        var seller = await db.SellerProfiles.FirstOrDefaultAsync(p => p.Id == sIntId);
-        if (seller is not null)
-        {
-            seller.TotalSalesCount++;
-            await db.SaveChangesAsync();
-        }
+        seller.TotalSalesCount++;
+        await db.SaveChangesAsync();
     }
     return Results.Ok(new { success = true });
 });
@@ -241,6 +235,7 @@ chatApi.MapPost("/messages", async (ChatMessageDto message, IHubContext<ChatHub>
             WatchBrand: message.WatchBrand ?? "THC",
             WatchImage: message.ImageUrl ?? "",
             Price: message.Price ?? 0m,
+            BuyerId: message.BuyerId,
             BuyerName: message.BuyerName,
             MessageText: message.Text,
             Timestamp: DateTimeOffset.UtcNow,
@@ -252,19 +247,19 @@ chatApi.MapPost("/messages", async (ChatMessageDto message, IHubContext<ChatHub>
     return Results.Ok(message);
 });
 
-chatApi.MapGet("/messages", (string? conversationId, string? listingId, string? buyerId) =>
+chatApi.MapGet("/messages", (string? conversationId, int? listingId, int? buyerId) =>
 {
     var messages = ChatStore.GetMessages(conversationId, listingId, buyerId);
     return Results.Ok(messages);
 });
 
-chatApi.MapGet("/conversations", (string sellerId) =>
+chatApi.MapGet("/conversations", (int sellerId) =>
 {
     var conversations = ChatStore.GetConversationsForSeller(sellerId);
     return Results.Ok(conversations);
 });
 
-chatApi.MapGet("/notifications", (string sellerId) =>
+chatApi.MapGet("/notifications", (int sellerId) =>
 {
     var notifications = ChatStore.GetNotificationsForSeller(sellerId);
     return Results.Ok(notifications);

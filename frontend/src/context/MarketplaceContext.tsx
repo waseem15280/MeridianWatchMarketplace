@@ -44,15 +44,15 @@ import {
 } from '../services/api';
 
 export const GUEST_LOGIN: UserLogin = {
-  id: 'guest',
+  id: 0,
   username: 'guest',
   email: 'guest@thc.com',
   accounts: []
 };
 
 export const GUEST_ACCOUNT: UserAccount = {
-  id: 'guest-user',
-  userLoginId: 'guest',
+  id: 0,
+  userLoginId: 0,
   name: 'Guest User',
   email: 'guest@thc.com',
   role: 'guest',
@@ -87,8 +87,8 @@ export const sanitizeListing = (listing: WatchListing): WatchListing => {
 
   return {
     ...listing,
-    id: String(listing.id),
-    sellerId: String(listing.sellerId ?? ''),
+    id: Number(listing.id),
+    sellerId: Number(listing.sellerId ?? 0),
     sellerName: listing.sellerName || 'Verified Seller',
     sellerRating,
     sellerReviewCount,
@@ -134,13 +134,13 @@ interface MarketplaceContextType {
   logoutUser: () => void;
   registerUser: (data: RegisterRequest) => Promise<boolean>;
   changeUserPassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message: string }>;
-  switchLogin: (loginId: string) => Promise<void>;
+  switchLogin: (loginId: number) => Promise<void>;
 
   // User & Accounts (1 Login -> N Accounts, 1 role per Account)
   currentUser: UserAccount;
   userAccounts: UserAccount[];
   accounts: UserAccount[];
-  switchUser: (userId: string) => void;
+  switchUser: (userId: number) => void;
   setUserRole: (role: UserRole) => void;
   updateUserProfile: (updates: Partial<UserAccount>) => void;
   createUserAccount: (role: UserRole, name: string, bio?: string) => Promise<UserAccount>;
@@ -162,13 +162,13 @@ interface MarketplaceContextType {
   // User Management Atelier & Directory (Admin & Service Executive only)
   allLogins: Array<UserLogin & { accounts: UserAccount[]; isActive?: boolean }>;
   loadAllLogins: () => Promise<void>;
-  updateUserStatus: (loginId: string | number, isActive: boolean) => Promise<boolean>;
-  resetUserPassword: (loginId: string | number, newPassword: string) => Promise<{ success: boolean; message: string }>;
-  updateUserLogin: (loginId: string | number, updates: { username?: string; email?: string; isActive?: boolean }) => Promise<boolean>;
-  deleteUserLogin: (loginId: string | number) => Promise<boolean>;
-  updateUserPersonaRole: (personaId: string | number, role: UserRole) => Promise<boolean>;
-  deleteUserPersona: (personaId: string | number) => Promise<boolean>;
-  createPersonaForUser: (loginId: string | number, role: UserRole, name: string, bio?: string) => Promise<boolean>;
+  updateUserStatus: (loginId: number, isActive: boolean) => Promise<boolean>;
+  resetUserPassword: (loginId: number, newPassword: string) => Promise<{ success: boolean; message: string }>;
+  updateUserLogin: (loginId: number, updates: { username?: string; email?: string; isActive?: boolean }) => Promise<boolean>;
+  deleteUserLogin: (loginId: number) => Promise<boolean>;
+  updateUserPersonaRole: (personaId: number, role: UserRole) => Promise<boolean>;
+  deleteUserPersona: (personaId: number) => Promise<boolean>;
+  createPersonaForUser: (loginId: number, role: UserRole, name: string, bio?: string) => Promise<boolean>;
   adminCreateUser: (data: AdminCreateUserRequest) => Promise<boolean>;
 
   // Seller Onboarding & Verification Atelier (Admin Supervisory)
@@ -177,7 +177,7 @@ interface MarketplaceContextType {
   loadSellerOnboardingRequests: () => Promise<void>;
   submitSellerOnboardingRequest: (data: {
     type: 'new_user' | 'new_persona';
-    userLoginId?: string | number;
+    userLoginId?: number;
     username: string;
     email: string;
     password?: string;
@@ -185,8 +185,8 @@ interface MarketplaceContextType {
     location?: string;
     bio?: string;
   }) => Promise<boolean>;
-  approveSellerRequest: (id: string | number, note?: string) => Promise<boolean>;
-  rejectSellerRequest: (id: string | number, reason: string) => Promise<boolean>;
+  approveSellerRequest: (id: number, note?: string) => Promise<boolean>;
+  rejectSellerRequest: (id: number, reason: string) => Promise<boolean>;
   pendingSellerDecision: SellerDecisionNotification | null;
   dismissSellerDecision: () => Promise<void>;
 
@@ -200,7 +200,7 @@ interface MarketplaceContextType {
   // Global Authentication & Login Modal
   isLoginModalOpen: boolean;
   setIsLoginModalOpen: (open: boolean) => void;
-  promptLogin: (message?: string, watchIdToWishlist?: string) => void;
+  promptLogin: (message?: string, watchIdToWishlist?: number) => void;
 
   // Navigation
   activeTab: ActiveTab;
@@ -210,40 +210,40 @@ interface MarketplaceContextType {
   listings: WatchListing[];
   filteredListings: WatchListing[];
   createListing: (listingData: Omit<WatchListing, 'id' | 'createdAt' | 'viewsCount' | 'wishlistCount' | 'sellerId' | 'sellerName' | 'sellerRating' | 'sellerReviewCount' | 'sellerVerified' | 'sellerLocation'>) => Promise<WatchListing>;
-  updateListing: (id: string, updates: Partial<WatchListing>) => void;
-  deleteListing: (id: string) => void;
-  toggleListingStatus: (id: string, newStatus: WatchListing['status']) => void;
-  listFromCollection: (collectionWatchId: string, price: number, description?: string) => void;
+  updateListing: (id: number, updates: Partial<WatchListing>) => void;
+  deleteListing: (id: number) => void;
+  toggleListingStatus: (id: number, newStatus: WatchListing['status']) => void;
+  listFromCollection: (collectionWatchId: number, price: number, description?: string) => void;
   
   // Personal Collection / Watch Vault
   collection: CollectionWatch[];
   addToCollection: (watchData: Omit<CollectionWatch, 'id' | 'userId' | 'createdAt' | 'isListedForSale'>) => CollectionWatch;
-  updateCollectionWatch: (id: string, updates: Partial<CollectionWatch>) => void;
-  deleteFromCollection: (id: string) => void;
-  unlinkCollectionListing: (collectionWatchId: string) => void;
+  updateCollectionWatch: (id: number, updates: Partial<CollectionWatch>) => void;
+  deleteFromCollection: (id: number) => void;
+  unlinkCollectionListing: (collectionWatchId: number) => void;
   
   // Wishlist
-  wishlist: string[];
-  toggleWishlist: (watchId: string) => void;
-  isInWishlist: (watchId: string) => boolean;
+  wishlist: number[];
+  toggleWishlist: (watchId: number) => void;
+  isInWishlist: (watchId: number) => boolean;
   clearWishlist: () => void;
   
   // Seller Ratings & Reviews
   reviews: SellerReview[];
-  addSellerReview: (reviewData: Omit<SellerReview, 'id' | 'date' | 'buyerId' | 'buyerName' | 'buyerAvatar'>, orderId?: string) => void;
-  replyToSellerReview: (reviewId: string, reply: string) => void;
-  getSellerReviews: (sellerId: string) => SellerReview[];
-  getSellerById: (sellerId: string) => UserAccount | undefined;
+  addSellerReview: (reviewData: Omit<SellerReview, 'id' | 'date' | 'buyerId' | 'buyerName' | 'buyerAvatar'>, orderId?: number) => void;
+  replyToSellerReview: (reviewId: number, reply: string) => void;
+  getSellerReviews: (sellerId: number) => SellerReview[];
+  getSellerById: (sellerId: number) => UserAccount | undefined;
   
   // Orders & Transactions
   orders: OrderTransaction[];
-  createOrder: (listingId: string, shippingAddress: string, paymentMethod: string) => OrderTransaction;
-  updateOrderStatus: (orderId: string, status: OrderTransaction['status']) => void;
+  createOrder: (listingId: number, shippingAddress: string, paymentMethod: string) => OrderTransaction;
+  updateOrderStatus: (orderId: number, status: OrderTransaction['status']) => void;
   
   // Service Center (Watch Repair Service)
   serviceRequests: ServiceRequest[];
   createServiceRequest: (data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>) => Promise<ServiceRequest>;
-  transitionServiceRequest: (id: string | number, payload: TransitionRequestPayload) => Promise<boolean>;
+  transitionServiceRequest: (id: number, payload: TransitionRequestPayload) => Promise<boolean>;
   
   // Filters & Search
   filters: FilterOptions;
@@ -257,8 +257,8 @@ interface MarketplaceContextType {
   setSortBy: (sortBy: FilterOptions['sortBy']) => void;
   
   // Comparison
-  compareList: string[];
-  toggleCompare: (watchId: string) => void;
+  compareList: number[];
+  toggleCompare: (watchId: number) => void;
   clearCompare: () => void;
   
   // Modals UI State
@@ -285,16 +285,16 @@ interface MarketplaceContextType {
   isReviewOpen: boolean;
   setIsReviewOpen: (open: boolean) => void;
   reviewTarget: {
-    sellerId: string;
+    sellerId: number;
     sellerName: string;
     watchModel: string;
     watchReference?: string;
-    orderId?: string;
+    orderId?: number;
   } | null;
-  setReviewTarget: (target: { sellerId: string; sellerName: string; watchModel: string; watchReference?: string; orderId?: string } | null) => void;
+  setReviewTarget: (target: { sellerId: number; sellerName: string; watchModel: string; watchReference?: string; orderId?: number } | null) => void;
 
   // Seller KYC Management
-  toggleSellerKyc: (sellerId: string | number, isKycDone: boolean) => Promise<boolean>;
+  toggleSellerKyc: (sellerId: number, isKycDone: boolean) => Promise<boolean>;
 
   // Seller Connect Live Chat
   isSellerChatOpen: boolean;
@@ -326,7 +326,7 @@ const DEFAULT_FILTERS: FilterOptions = {
 export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   {
     id: 1,
-    userId: '1',
+    userId: 1,
     customerName: 'Alexander Vance',
     customerEmail: 'alexander.vance@horology.com',
     customerPhone: '+1 212 555 0199',
@@ -346,7 +346,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'ServiceRequestCreated',
         toState: 'ServiceRequestCreated',
         action: 'Service Request Created',
-        triggeredByUserId: '1',
+        triggeredByUserId: 1,
         triggeredByName: 'Alexander Vance',
         triggeredByRole: 'buyer',
         notes: 'Initial request submitted with sapphire glass replacement inquiry.',
@@ -356,7 +356,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   },
   {
     id: 2,
-    userId: '2',
+    userId: 2,
     customerName: 'Julian Sterling',
     customerEmail: 'j.sterling@collector.io',
     customerPhone: '+44 20 7946 0912',
@@ -378,7 +378,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'ServiceRequestCreated',
         toState: 'ServiceRequestAccepted',
         action: 'Accept Request',
-        triggeredByUserId: '11',
+        triggeredByUserId: 11,
         triggeredByName: 'Jean-Marc Piguet (Service Lead)',
         triggeredByRole: 'service_executive',
         notes: 'Approved diagnostic inspection. Estimated cost quoted at ₹45,000.',
@@ -388,7 +388,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   },
   {
     id: 3,
-    userId: '1',
+    userId: 1,
     customerName: 'Alexander Vance',
     customerEmail: 'alexander.vance@horology.com',
     customerPhone: '+1 212 555 0199',
@@ -412,7 +412,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'ServiceRequestAccepted',
         toState: 'InTransit',
         action: 'Dispatch Watch',
-        triggeredByUserId: '1',
+        triggeredByUserId: 1,
         triggeredByName: 'Alexander Vance',
         triggeredByRole: 'buyer',
         notes: 'Shipped via Blue Dart Express, tracking #BD-882910394IN',
@@ -422,7 +422,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   },
   {
     id: 4,
-    userId: '4',
+    userId: 4,
     customerName: 'Geneva Horology Gallery',
     customerEmail: 'contact@genevahorology.ch',
     customerPhone: '+41 22 731 0022',
@@ -446,7 +446,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'InTransit',
         toState: 'UnderRepair',
         action: 'Begin Repair',
-        triggeredByUserId: '11',
+        triggeredByUserId: 11,
         triggeredByName: 'Jean-Marc Piguet (Service Lead)',
         triggeredByRole: 'service_executive',
         notes: 'Package received in good order. Transferred to master watchmaker bench #3.',
@@ -456,7 +456,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   },
   {
     id: 5,
-    userId: '1',
+    userId: 1,
     customerName: 'Alexander Vance',
     customerEmail: 'alexander.vance@horology.com',
     customerPhone: '+1 212 555 0199',
@@ -480,7 +480,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'UnderRepair',
         toState: 'InTesting',
         action: 'Move to Testing',
-        triggeredByUserId: '11',
+        triggeredByUserId: 11,
         triggeredByName: 'Jean-Marc Piguet (Service Lead)',
         triggeredByRole: 'service_executive',
         notes: 'Reassembly passed. 48-hour power reserve and 100m ISO 22810 pressure test initiated.',
@@ -490,7 +490,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
   },
   {
     id: 6,
-    userId: '2',
+    userId: 2,
     customerName: 'Julian Sterling',
     customerEmail: 'j.sterling@collector.io',
     customerPhone: '+44 20 7946 0912',
@@ -516,7 +516,7 @@ export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
         fromState: 'InTesting',
         toState: 'TransitBack',
         action: 'Dispatch Return',
-        triggeredByUserId: '11',
+        triggeredByUserId: 11,
         triggeredByName: 'Jean-Marc Piguet (Service Lead)',
         triggeredByRole: 'service_executive',
         notes: 'Testing passed with honors. Dispatched back to customer via Blue Dart Secure.',
@@ -567,15 +567,16 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   // Load initial local states with localStorage fallback (defaults to GUEST if no saved authenticated session)
-  const [currentLoginId, setCurrentLoginId] = useState<string | number>(() => {
+  const [currentLoginId, setCurrentLoginId] = useState<number>(() => {
     const saved = localStorage.getItem('chronos_current_login_id');
-    return saved && saved !== 'guest' ? saved : GUEST_LOGIN.id;
+    const num = saved ? Number(saved) : 0;
+    return !isNaN(num) && num > 0 ? num : GUEST_LOGIN.id;
   });
 
   const [availableLogins, setAvailableLogins] = useState<Array<UserLogin & { accounts?: UserAccount[] }>>(() => {
-    const savedLoginId = localStorage.getItem('chronos_current_login_id');
+    const savedLoginId = Number(localStorage.getItem('chronos_current_login_id') || 0);
     const savedLogins = localStorage.getItem('chronos_available_logins');
-    if (savedLoginId && savedLoginId !== 'guest' && savedLogins) {
+    if (savedLoginId > 0 && savedLogins) {
       try {
         const parsed = JSON.parse(savedLogins);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -589,9 +590,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [allLogins, setAllLogins] = useState<Array<UserLogin & { accounts: UserAccount[]; isActive?: boolean }>>([]);
 
   const [accounts, setAccounts] = useState<UserAccount[]>(() => {
-    const savedLoginId = localStorage.getItem('chronos_current_login_id');
+    const savedLoginId = Number(localStorage.getItem('chronos_current_login_id') || 0);
     const saved = localStorage.getItem('chronos_accounts');
-    if (savedLoginId && savedLoginId !== 'guest' && saved) {
+    if (savedLoginId > 0 && saved) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(sanitizeAccount);
@@ -602,10 +603,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return [GUEST_ACCOUNT];
   });
 
-  const [currentUserId, setCurrentUserId] = useState<string | number>(() => {
-    const savedLoginId = localStorage.getItem('chronos_current_login_id');
-    const saved = localStorage.getItem('chronos_current_user_id');
-    return savedLoginId && savedLoginId !== 'guest' ? saved : GUEST_ACCOUNT.id;
+  const [currentUserId, setCurrentUserId] = useState<number>(() => {
+    const savedLoginId = Number(localStorage.getItem('chronos_current_login_id') || 0);
+    const saved = Number(localStorage.getItem('chronos_current_user_id') || 0);
+    return savedLoginId > 0 && saved > 0 ? saved : GUEST_ACCOUNT.id;
   });
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('explore');
@@ -620,7 +621,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [wishlist, setWishlist] = useState<string[]>(() => {
+  const [wishlist, setWishlist] = useState<number[]>(() => {
     // Clean up deprecated global key to avoid cross-user leakage
     try {
       localStorage.removeItem('chronos_wishlist');
@@ -628,14 +629,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // ignore
     }
 
-    const savedLoginId = localStorage.getItem('chronos_current_login_id');
-    const savedUserId = localStorage.getItem('chronos_current_user_id');
-    if (savedLoginId && savedLoginId !== 'guest' && savedUserId && savedUserId !== 'guest' && savedUserId !== 'guest-buyer' && savedUserId !== 'guest-user') {
+    const savedLoginId = Number(localStorage.getItem('chronos_current_login_id') || 0);
+    const savedUserId = Number(localStorage.getItem('chronos_current_user_id') || 0);
+    if (savedLoginId > 0 && savedUserId > 0) {
       const saved = localStorage.getItem(`chronos_wishlist_${savedUserId}`);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return parsed.map((id: any) => Number(id)).filter((id: number) => !isNaN(id));
         } catch {
           // fallback
         }
@@ -665,12 +666,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return DEFAULT_SERVICE_REQUESTS;
   });
 
-  const [compareList, setCompareList] = useState<string[]>([]);
+  const [compareList, setCompareList] = useState<number[]>([]);
   const [filters, setFilters] = useState<FilterOptions>(DEFAULT_FILTERS);
 
   // Global Authentication & Login Modal State
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
-  const [pendingWishlistId, setPendingWishlistId] = useState<string | null>(null);
+  const [pendingWishlistId, setPendingWishlistId] = useState<number | null>(null);
 
   // Modals & UI States
   const [selectedWatch, setSelectedWatch] = useState<WatchListing | null>(null);
@@ -756,7 +757,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // ================= SELLER ONBOARDING & VERIFICATION STATE =================
   const DEFAULT_SELLER_REQUESTS: SellerOnboardingRequest[] = [
     {
-      id: 'req-1',
+      id: 1,
       type: 'new_user',
       username: 'geneva_horology',
       email: 'contact@genevahorology.ch',
@@ -768,7 +769,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       userNotified: false
     },
     {
-      id: 'req-2',
+      id: 2,
       type: 'new_persona',
       userLoginId: 2,
       username: 'alex_vance',
@@ -810,7 +811,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return sellerOnboardingRequests.filter((r) => r.status === 'pending').length;
   }, [sellerOnboardingRequests]);
 
-  const promptLogin = (message?: string, watchIdToWishlist?: string) => {
+  const promptLogin = (message?: string, watchIdToWishlist?: number) => {
     if (watchIdToWishlist) {
       setPendingWishlistId(watchIdToWishlist);
     }
@@ -892,7 +893,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         currentUserId &&
         currentUserId !== 'guest' &&
         currentUserId !== 'guest-buyer' &&
-        currentUserId !== 'guest-user'
+        currentUserId > 0
       );
 
       const [
@@ -907,7 +908,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ] = await Promise.allSettled([
         marketplaceApi.getListings(),
         collectorVaultApi.getWatches(),
-        shouldFetchWishlist ? buyerWishlistApi.getWishlist(String(currentUserId)) : Promise.resolve([]),
+        shouldFetchWishlist ? buyerWishlistApi.getWishlist(currentUserId) : Promise.resolve([]),
         sellerHubApi.getProfiles(),
         sellerHubApi.getReviews(),
         customerOrdersApi.getOrders(),
@@ -1261,10 +1262,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
 
     if (isGatewayConnected) {
-      buyerWishlistApi.getWishlist(String(currentUserId))
+      buyerWishlistApi.getWishlist(currentUserId)
         .then((items) => {
           if (Array.isArray(items)) {
-            const ids = items.map((item) => String(item.listingId));
+            const ids = items.map((item) => Number(item.listingId));
             setWishlist(ids);
             try {
               localStorage.setItem(scopedKey, JSON.stringify(ids));
@@ -1279,7 +1280,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   }, [isLoggedIn, currentUserId, isGatewayConnected]);
 
-  const switchUser = (userId: string) => {
+  const switchUser = (userId: number) => {
     const target = accounts.find((a) => a.id === userId);
     if (target) {
       setCurrentUserId(userId);
@@ -1287,15 +1288,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const switchLogin = async (loginId: string) => {
-    if (!loginId || loginId === 'guest') {
+  const switchLogin = async (loginId: number) => {
+    if (!loginId || loginId <= 0) {
       logoutUser();
       return;
     }
     const target = availableLogins.find((l) => l.id === loginId);
     if (!target) return;
     setCurrentLoginId(loginId);
-    localStorage.setItem('chronos_current_login_id', loginId);
+    localStorage.setItem('chronos_current_login_id', String(loginId));
 
     if (isGatewayConnected) {
       try {
@@ -1356,7 +1357,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
                 } catch (e) {}
                 buyerWishlistApi.addToWishlist({
                   listingId: targetWatchId,
-                  buyerId: String(activeAccId)
+                  buyerId: activeAccId
                 }).catch((e) => console.warn('Could not sync pending wishlist item to backend', e));
                 return updated;
               }
@@ -1492,8 +1493,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
 
     // Offline / Local fallback logic
-    const fallbackLoginId = 'login-' + Date.now().toString(36);
-    const fallbackAccountId = 'account-' + Date.now().toString(36);
+    const fallbackLoginId = Date.now();
+    const fallbackAccountId = fallbackLoginId + 1;
     const newLogin: UserLogin & { accounts?: UserAccount[] } = {
       id: fallbackLoginId,
       username: data.username.trim(),
@@ -1526,7 +1527,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return updated;
     });
     setCurrentLoginId(fallbackLoginId);
-    localStorage.setItem('chronos_current_login_id', fallbackLoginId);
+    localStorage.setItem('chronos_current_login_id', String(fallbackLoginId));
 
     setAccounts((prev) => {
       const updated = [...prev, newAccount];
@@ -1534,7 +1535,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return updated;
     });
     setCurrentUserId(fallbackAccountId);
-    localStorage.setItem('chronos_current_user_id', fallbackAccountId);
+    localStorage.setItem('chronos_current_user_id', String(fallbackAccountId));
 
     if (isSellerRoleRequested) {
       await submitSellerOnboardingRequest({
@@ -1606,7 +1607,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
 
     const newAccount: UserAccount = {
-      id: 'account-' + Date.now().toString(36),
+      id: Date.now(),
       userLoginId: currentLogin.id,
       name: name.trim(),
       email: currentLogin.email,
@@ -1845,8 +1846,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         });
       } else {
         created = {
-          id: `acc-${Date.now()}`,
-          userLoginId: loginId,
+          id: Date.now(),
+          userLoginId: Number(loginId),
           name: name.trim(),
           email: `${name.toLowerCase().replace(/\s+/g, '.')}@thcwatches.com`,
           role,
@@ -1921,9 +1922,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       } else {
         // Offline / Local fallback logic
-        const fallbackLoginId = 'login-' + Date.now().toString(36);
+        const fallbackLoginId = Date.now();
         const createdAccounts: UserAccount[] = data.roles.map((r, idx) => ({
-          id: `acc-${Date.now()}-${idx}`,
+          id: fallbackLoginId + idx + 1,
           userLoginId: fallbackLoginId,
           name: data.displayName.trim(),
           email: data.email.trim(),
@@ -1991,7 +1992,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const submitSellerOnboardingRequest = async (data: {
     type: 'new_user' | 'new_persona';
-    userLoginId?: string | number;
+    userLoginId?: number;
     username: string;
     email: string;
     password?: string;
@@ -2000,7 +2001,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     bio?: string;
   }): Promise<boolean> => {
     const newReq: SellerOnboardingRequest = {
-      id: 'req-' + Date.now().toString(36),
+      id: Date.now(),
       type: data.type,
       userLoginId: data.userLoginId,
       username: data.username.trim(),
@@ -2044,9 +2045,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return true;
   };
 
-  const approveSellerRequest = async (id: string | number, note?: string): Promise<boolean> => {
+  const approveSellerRequest = async (id: number, note?: string): Promise<boolean> => {
     try {
-      const target = sellerOnboardingRequests.find((r) => String(r.id) === String(id));
+      const target = sellerOnboardingRequests.find((r) => Number(r.id) === Number(id));
       if (!target) return false;
 
       const updatedRequest: SellerOnboardingRequest = {
@@ -2058,15 +2059,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       };
 
       setSellerOnboardingRequests((prev) => {
-        const updated = prev.map((r) => (String(r.id) === String(id) ? updatedRequest : r));
+        const updated = prev.map((r) => (Number(r.id) === Number(id) ? updatedRequest : r));
         localStorage.setItem('chronos_seller_requests', JSON.stringify(updated));
         return updated;
       });
 
       // Provision the seller persona account
       const sellerAccount: UserAccount = {
-        id: 'acc-' + Date.now().toString(36),
-        userLoginId: target.userLoginId || target.username,
+        id: Date.now(),
+        userLoginId: target.userLoginId || 0,
         name: target.displayName,
         email: target.email,
         role: 'seller',
@@ -2104,7 +2105,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       // Create decision notification for the user's next login session
       const notification: SellerDecisionNotification = {
-        id: 'notif-' + Date.now().toString(36),
+        id: Date.now(),
         requestId: target.id,
         userLoginId: target.userLoginId,
         username: target.username,
@@ -2163,9 +2164,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const rejectSellerRequest = async (id: string | number, reason: string): Promise<boolean> => {
+  const rejectSellerRequest = async (id: number, reason: string): Promise<boolean> => {
     try {
-      const target = sellerOnboardingRequests.find((r) => String(r.id) === String(id));
+      const target = sellerOnboardingRequests.find((r) => Number(r.id) === Number(id));
       if (!target) return false;
 
       const trimmedReason = reason.trim() || 'Application did not meet current dealer qualification criteria.';
@@ -2180,14 +2181,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       };
 
       setSellerOnboardingRequests((prev) => {
-        const updated = prev.map((r) => (String(r.id) === String(id) ? updatedRequest : r));
+        const updated = prev.map((r) => (Number(r.id) === Number(id) ? updatedRequest : r));
         localStorage.setItem('chronos_seller_requests', JSON.stringify(updated));
         return updated;
       });
 
       // Create decision notification for the user's next login session
       const notification: SellerDecisionNotification = {
-        id: 'notif-' + Date.now().toString(36),
+        id: Date.now(),
         requestId: target.id,
         userLoginId: target.userLoginId,
         username: target.username,
@@ -2377,10 +2378,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       | 'sellerLocation'
     >
   ): Promise<WatchListing> => {
-    const tempId = 'watch-' + Date.now();
+    const tempId = Date.now();
     const payload: Partial<WatchListing> = {
       ...listingData,
-      sellerId: String(currentUser.id || '1'),
+      sellerId: Number(currentUser.id || 1),
       sellerName: currentUser.name || 'Verified Seller',
       sellerRating: typeof currentUser.rating === 'number' ? currentUser.rating : 0,
       sellerReviewCount: typeof currentUser.reviewCount === 'number' ? currentUser.reviewCount : 0,
@@ -2403,7 +2404,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const created = await marketplaceApi.createListing(payload);
         savedListing = sanitizeListing({
           ...created,
-          id: String(created.id)
+          id: Number(created.id)
         });
       } catch (err: any) {
         console.error('Failed to persist listing to Marketplace microservice:', err);
@@ -2446,7 +2447,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return savedListing;
   };
 
-  const updateListing = (id: string, updates: Partial<WatchListing>) => {
+  const updateListing = (id: number, updates: Partial<WatchListing>) => {
     setListings((prev) =>
       prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
     );
@@ -2459,7 +2460,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const deleteListing = (id: string) => {
+  const deleteListing = (id: number) => {
     setListings((prev) => prev.filter((item) => item.id !== id));
     // If linked to a collection watch, unlink
     setCollection((prev) =>
@@ -2474,7 +2475,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const toggleListingStatus = (id: string, newStatus: WatchListing['status']) => {
+  const toggleListingStatus = (id: number, newStatus: WatchListing['status']) => {
     setListings((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
     );
@@ -2488,7 +2489,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Convert Collection watch into active Marketplace Listing
-  const listFromCollection = (collectionWatchId: string, price: number, description?: string) => {
+  const listFromCollection = (collectionWatchId: number, price: number, description?: string) => {
     const isSeller = currentUser?.role === 'seller' ||
                      currentUser?.role === 'admin' ||
                      userAccounts?.some((acc) => acc.role === 'seller') ||
@@ -2506,7 +2507,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ? currentUser
       : (userAccounts?.find((acc) => acc.role === 'seller') || currentUser);
 
-    const newListingId = 'watch-' + Date.now();
+    const newListingId = Date.now();
     const newListing: WatchListing = {
       id: newListingId,
       sellerId: sellerAccount.id,
@@ -2571,7 +2572,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const unlinkCollectionListing = (collectionWatchId: string) => {
+  const unlinkCollectionListing = (collectionWatchId: number) => {
     const watch = collection.find((w) => w.id === collectionWatchId);
     if (watch?.listingId) {
       deleteListing(watch.listingId);
@@ -2589,7 +2590,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   ): CollectionWatch => {
     const newWatch: CollectionWatch = {
       ...watchData,
-      id: 'col-' + Date.now(),
+      id: Date.now(),
       userId: currentUser.id,
       isListedForSale: false,
       createdAt: new Date().toISOString()
@@ -2606,7 +2607,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newWatch;
   };
 
-  const updateCollectionWatch = (id: string, updates: Partial<CollectionWatch>) => {
+  const updateCollectionWatch = (id: number, updates: Partial<CollectionWatch>) => {
     setCollection((prev) =>
       prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
     );
@@ -2619,7 +2620,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const deleteFromCollection = (id: string) => {
+  const deleteFromCollection = (id: number) => {
     setCollection((prev) => prev.filter((item) => item.id !== id));
     showToast('Removed from Vault', 'Piece removed from personal collection', 'info');
 
@@ -2631,7 +2632,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Wishlist
-  const toggleWishlist = (watchId: string) => {
+  const toggleWishlist = (watchId: number) => {
     if (!isLoggedIn) {
       promptLogin('Please log in to add timepieces to your wishlist.', watchId);
       return;
@@ -2683,11 +2684,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const isInWishlist = (watchId: string) => wishlist.includes(watchId);
+  const isInWishlist = (watchId: number) => wishlist.includes(watchId);
 
   const clearWishlist = () => {
     setWishlist([]);
-    if (currentUser?.id && currentUser.id !== 'guest-buyer' && currentUser.id !== 'guest-user') {
+    if (currentUser?.id && currentUser.id > 0) {
       try {
         localStorage.removeItem(`chronos_wishlist_${currentUser.id}`);
       } catch (e) {
@@ -2696,8 +2697,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
     showToast('Wishlist Cleared', 'All saved items have been cleared', 'info');
 
-    if (isGatewayConnected && currentUser?.id && currentUser.id !== 'guest-buyer' && currentUser.id !== 'guest-user') {
-      buyerWishlistApi.clearWishlist(String(currentUser.id)).catch((err) => {
+    if (isGatewayConnected && currentUser?.id && currentUser.id > 0) {
+      buyerWishlistApi.clearWishlist(currentUser.id).catch((err) => {
         console.warn('Failed to clear BuyerWishlist microservice', err);
       });
     }
@@ -2706,11 +2707,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Seller Reviews & Ratings Engine
   const addSellerReview = (
     reviewData: Omit<SellerReview, 'id' | 'date' | 'buyerId' | 'buyerName' | 'buyerAvatar'>,
-    orderId?: string
+    orderId?: number
   ) => {
     const newReview: SellerReview = {
       ...reviewData,
-      id: 'rev-' + Date.now(),
+      id: Date.now(),
       buyerId: currentUser.id,
       buyerName: currentUser.name,
       buyerAvatar: currentUser.avatar,
@@ -2767,7 +2768,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const replyToSellerReview = (reviewId: string, reply: string) => {
+  const replyToSellerReview = (reviewId: number, reply: string) => {
     setReviews((prev) =>
       prev.map((r) => (r.id === reviewId ? { ...r, sellerReply: reply } : r))
     );
@@ -2780,22 +2781,22 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  const getSellerReviews = (sellerId: string) => {
+  const getSellerReviews = (sellerId: number) => {
     return reviews.filter((r) => r.sellerId === sellerId);
   };
 
-  const getSellerById = (sellerId: string) => {
+  const getSellerById = (sellerId: number) => {
     return accounts.find((a) => a.id === sellerId);
   };
 
   // Orders
-  const createOrder = (listingId: string, shippingAddress: string, paymentMethod: string): OrderTransaction => {
-    const watch = listings.find((l) => String(l.id) === String(listingId));
+  const createOrder = (listingId: number, shippingAddress: string, paymentMethod: string): OrderTransaction => {
+    const watch = listings.find((l) => Number(l.id) === Number(listingId));
     if (!watch) throw new Error('Listing not found');
 
     const shippingFee = 150;
     const newOrder: OrderTransaction = {
-      id: 'ord-' + Math.floor(100000 + Math.random() * 900000),
+      id: Math.floor(100000 + Math.random() * 900000),
       listingId: watch.id,
       watchModel: watch.model,
       watchBrand: watch.brand,
@@ -2870,7 +2871,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newOrder;
   };
 
-  const updateOrderStatus = (orderId: string, status: OrderTransaction['status']) => {
+  const updateOrderStatus = (orderId: number, status: OrderTransaction['status']) => {
     setOrders((prev) =>
       prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord))
     );
@@ -2900,7 +2901,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           fromState: 'ServiceRequestCreated',
           toState: 'ServiceRequestCreated',
           action: 'Service Request Created',
-          triggeredByUserId: String(currentUser.id),
+          triggeredByUserId: currentUser.id,
           triggeredByName: currentUser.name,
           triggeredByRole: currentUser.role,
           notes: 'Initial watch repair service request submitted.',
@@ -2915,7 +2916,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (isGatewayConnected) {
       try {
         const res = await serviceCenterApi.createServiceRequest({
-          userId: String(currentUser.id),
+          userId: currentUser.id,
           customerName: currentUser.name,
           customerEmail: currentUser.email,
           customerPhone: data.customerPhone || currentUser.phone,
@@ -2939,7 +2940,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const transitionServiceRequest = async (
-    id: string | number,
+    id: number,
     payload: TransitionRequestPayload
   ): Promise<boolean> => {
     const targetState = payload.targetState as ServiceWorkflowState;
@@ -3002,7 +3003,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Compare
-  const toggleCompare = (watchId: string) => {
+  const toggleCompare = (watchId: number) => {
     setCompareList((prev) => {
       if (prev.includes(watchId)) {
         return prev.filter((id) => id !== watchId);

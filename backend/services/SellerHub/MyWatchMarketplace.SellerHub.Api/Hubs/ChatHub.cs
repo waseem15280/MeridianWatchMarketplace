@@ -15,7 +15,7 @@ public class ChatHub : Hub
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, conversationId);
     }
 
-    public async Task RegisterSeller(string sellerId)
+    public async Task RegisterSeller(int sellerId)
     {
         await Groups.AddToGroupAsync(Context.ConnectionId, $"seller-{sellerId}");
     }
@@ -36,6 +36,7 @@ public class ChatHub : Hub
                 WatchBrand: message.WatchBrand ?? "THC Timepiece",
                 WatchImage: message.ImageUrl ?? "",
                 Price: message.Price ?? 0m,
+                BuyerId: message.BuyerId,
                 BuyerName: message.BuyerName,
                 MessageText: message.Text,
                 Timestamp: DateTimeOffset.UtcNow,

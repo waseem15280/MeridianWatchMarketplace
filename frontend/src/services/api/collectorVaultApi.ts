@@ -3,7 +3,7 @@ import { CollectionWatch } from '../../types';
 
 export interface ValuationRecordResponse {
   id: number;
-  vaultWatchId: string | number;
+  vaultWatchId: number;
   estimatedValue: number;
   recordedDate: string;
   source: string;
@@ -12,13 +12,13 @@ export interface ValuationRecordResponse {
 
 export const collectorVaultApi = {
   // GET /api/collector-vault/watches?userId={userId}
-  getWatches: async (userId?: string): Promise<CollectionWatch[]> => {
+  getWatches: async (userId?: number): Promise<CollectionWatch[]> => {
     const endpoint = userId ? `/api/collector-vault/watches?userId=${encodeURIComponent(userId)}` : '/api/collector-vault/watches';
     return request<CollectionWatch[]>(endpoint);
   },
 
   // GET /api/collector-vault/watches/{id}
-  getWatchById: async (id: string | number): Promise<CollectionWatch> => {
+  getWatchById: async (id: number): Promise<CollectionWatch> => {
     return request<CollectionWatch>(`/api/collector-vault/watches/${id}`);
   },
 
@@ -31,7 +31,7 @@ export const collectorVaultApi = {
   },
 
   // PUT /api/collector-vault/watches/{id}
-  updateWatch: async (id: string | number, updates: Partial<CollectionWatch>): Promise<CollectionWatch> => {
+  updateWatch: async (id: number, updates: Partial<CollectionWatch>): Promise<CollectionWatch> => {
     return request<CollectionWatch>(`/api/collector-vault/watches/${id}`, {
       method: 'PUT',
       body: JSON.stringify(updates)
@@ -39,14 +39,14 @@ export const collectorVaultApi = {
   },
 
   // DELETE /api/collector-vault/watches/{id}
-  deleteWatch: async (id: string | number): Promise<void> => {
+  deleteWatch: async (id: number): Promise<void> => {
     return request<void>(`/api/collector-vault/watches/${id}`, {
       method: 'DELETE'
     });
   },
 
   // POST /api/collector-vault/watches/{id}/valuations
-  addValuation: async (id: string | number, valuation: { estimatedValue: number; notes?: string; source?: string }): Promise<ValuationRecordResponse> => {
+  addValuation: async (id: number, valuation: { estimatedValue: number; notes?: string; source?: string }): Promise<ValuationRecordResponse> => {
     return request<ValuationRecordResponse>(`/api/collector-vault/watches/${id}/valuations`, {
       method: 'POST',
       body: JSON.stringify(valuation)
@@ -54,21 +54,21 @@ export const collectorVaultApi = {
   },
 
   // GET /api/collector-vault/watches/{id}/valuations
-  getValuations: async (id: string | number): Promise<ValuationRecordResponse[]> => {
+  getValuations: async (id: number): Promise<ValuationRecordResponse[]> => {
     return request<ValuationRecordResponse[]>(`/api/collector-vault/watches/${id}/valuations`);
   },
 
   // POST /api/collector-vault/watches/{id}/list-for-sale (Orchestrates listing creation on Marketplace)
-  listForSale: async (id: string | number, data: { price: number; description?: string; sellerId?: string; sellerName?: string }): Promise<{ message: string; watchId: string; listingId: string | number }> => {
-    return request<{ message: string; watchId: string; listingId: string }>(`/api/collector-vault/watches/${id}/list-for-sale`, {
+  listForSale: async (id: number, data: { price: number; description?: string; sellerId?: number; sellerName?: string }): Promise<{ message: string; watchId: number; listingId: number }> => {
+    return request<{ message: string; watchId: number; listingId: number }>(`/api/collector-vault/watches/${id}/list-for-sale`, {
       method: 'POST',
       body: JSON.stringify(data)
     });
   },
 
   // POST /api/collector-vault/watches/{id}/unlink-listing
-  unlinkListing: async (id: string | number): Promise<{ message: string; watchId: string }> => {
-    return request<{ message: string; watchId: string }>(`/api/collector-vault/watches/${id}/unlink-listing`, {
+  unlinkListing: async (id: number): Promise<{ message: string; watchId: number }> => {
+    return request<{ message: string; watchId: number }>(`/api/collector-vault/watches/${id}/unlink-listing`, {
       method: 'POST'
     });
   }

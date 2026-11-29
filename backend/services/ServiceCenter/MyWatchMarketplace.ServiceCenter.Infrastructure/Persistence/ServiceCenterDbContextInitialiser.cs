@@ -25,6 +25,10 @@ public class ServiceCenterDbContextInitialiser
             if (_context.Database.IsNpgsql())
             {
                 await _context.Database.EnsureCreatedAsync();
+                await _context.Database.ExecuteSqlRawAsync(
+                    @"ALTER TABLE ""ServiceRequests"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN ""UserId"" ~ '^[0-9]+$' THEN ""UserId""::integer ELSE 1 END);
+                      ALTER TABLE ""ServiceRequestAuditLogs"" ALTER COLUMN ""TriggeredByUserId"" TYPE integer USING (CASE WHEN ""TriggeredByUserId"" ~ '^[0-9]+$' THEN ""TriggeredByUserId""::integer ELSE 1 END);"
+                );
             }
 
             await SeedAsync();
@@ -50,7 +54,7 @@ public class ServiceCenterDbContextInitialiser
             // 1. ServiceRequestCreated (Submitted by Alexander - User 1)
             new()
             {
-                UserId = "1",
+                UserId = 1,
                 CustomerName = "Alexander Vance",
                 CustomerEmail = "alexander.vance@horology.com",
                 CustomerPhone = "+1 212 555 0199",
@@ -70,7 +74,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.ServiceRequestCreated,
                         ToState = ServiceWorkflowState.ServiceRequestCreated,
                         Action = "Service Request Created",
-                        TriggeredByUserId = "1",
+                        TriggeredByUserId = 1,
                         TriggeredByName = "Alexander Vance",
                         TriggeredByRole = "buyer",
                         Notes = "Initial request submitted with sapphire glass replacement inquiry.",
@@ -82,7 +86,7 @@ public class ServiceCenterDbContextInitialiser
             // 2. ServiceRequestAccepted (Submitted by Julian - User 2)
             new()
             {
-                UserId = "2",
+                UserId = 2,
                 CustomerName = "Julian Sterling",
                 CustomerEmail = "j.sterling@collector.io",
                 CustomerPhone = "+44 20 7946 0912",
@@ -104,7 +108,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.ServiceRequestCreated,
                         ToState = ServiceWorkflowState.ServiceRequestCreated,
                         Action = "Service Request Created",
-                        TriggeredByUserId = "2",
+                        TriggeredByUserId = 2,
                         TriggeredByName = "Julian Sterling",
                         TriggeredByRole = "collector",
                         Timestamp = now.AddDays(-4)
@@ -114,7 +118,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.ServiceRequestCreated,
                         ToState = ServiceWorkflowState.ServiceRequestAccepted,
                         Action = "Accept Request",
-                        TriggeredByUserId = "11",
+                        TriggeredByUserId = 11,
                         TriggeredByName = "Jean-Marc Piguet (Service Lead)",
                         TriggeredByRole = "service_executive",
                         Notes = "Approved diagnostic inspection. Estimated cost quoted at ₹45,000.",
@@ -126,7 +130,7 @@ public class ServiceCenterDbContextInitialiser
             // 3. InTransit (Submitted by Alexander - User 1)
             new()
             {
-                UserId = "1",
+                UserId = 1,
                 CustomerName = "Alexander Vance",
                 CustomerEmail = "alexander.vance@horology.com",
                 CustomerPhone = "+1 212 555 0199",
@@ -150,7 +154,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.ServiceRequestCreated,
                         ToState = ServiceWorkflowState.ServiceRequestAccepted,
                         Action = "Accept Request",
-                        TriggeredByUserId = "11",
+                        TriggeredByUserId = 11,
                         TriggeredByName = "Jean-Marc Piguet (Service Lead)",
                         TriggeredByRole = "service_executive",
                         Notes = "Overhaul and click-spring replacement approved at ₹32,000.",
@@ -161,7 +165,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.ServiceRequestAccepted,
                         ToState = ServiceWorkflowState.InTransit,
                         Action = "Dispatch Watch",
-                        TriggeredByUserId = "1",
+                        TriggeredByUserId = 1,
                         TriggeredByName = "Alexander Vance",
                         TriggeredByRole = "buyer",
                         Notes = "Shipped via Blue Dart Express, tracking #BD-882910394IN",
@@ -173,7 +177,7 @@ public class ServiceCenterDbContextInitialiser
             // 4. UnderRepair (Submitted by Geneva Horology - User 4)
             new()
             {
-                UserId = "4",
+                UserId = 4,
                 CustomerName = "Geneva Horology Gallery",
                 CustomerEmail = "contact@genevahorology.ch",
                 CustomerPhone = "+41 22 731 0022",
@@ -197,7 +201,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.InTransit,
                         ToState = ServiceWorkflowState.UnderRepair,
                         Action = "Begin Repair",
-                        TriggeredByUserId = "11",
+                        TriggeredByUserId = 11,
                         TriggeredByName = "Jean-Marc Piguet (Service Lead)",
                         TriggeredByRole = "service_executive",
                         Notes = "Package received in good order. Transferred to master watchmaker bench #3.",
@@ -209,7 +213,7 @@ public class ServiceCenterDbContextInitialiser
             // 5. InTesting (Submitted by Alexander - User 1)
             new()
             {
-                UserId = "1",
+                UserId = 1,
                 CustomerName = "Alexander Vance",
                 CustomerEmail = "alexander.vance@horology.com",
                 CustomerPhone = "+1 212 555 0199",
@@ -233,7 +237,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.UnderRepair,
                         ToState = ServiceWorkflowState.InTesting,
                         Action = "Move to Testing",
-                        TriggeredByUserId = "11",
+                        TriggeredByUserId = 11,
                         TriggeredByName = "Jean-Marc Piguet (Service Lead)",
                         TriggeredByRole = "service_executive",
                         Notes = "Reassembly passed. 48-hour power reserve and 100m ISO 22810 pressure test initiated.",
@@ -245,7 +249,7 @@ public class ServiceCenterDbContextInitialiser
             // 6. TransitBack (Submitted by Julian - User 2)
             new()
             {
-                UserId = "2",
+                UserId = 2,
                 CustomerName = "Julian Sterling",
                 CustomerEmail = "j.sterling@collector.io",
                 CustomerPhone = "+44 20 7946 0912",
@@ -271,7 +275,7 @@ public class ServiceCenterDbContextInitialiser
                         FromState = ServiceWorkflowState.InTesting,
                         ToState = ServiceWorkflowState.TransitBack,
                         Action = "Dispatch Return",
-                        TriggeredByUserId = "11",
+                        TriggeredByUserId = 11,
                         TriggeredByName = "Jean-Marc Piguet (Service Lead)",
                         TriggeredByRole = "service_executive",
                         Notes = "Testing passed with honors. Dispatched back to customer via Blue Dart Secure.",

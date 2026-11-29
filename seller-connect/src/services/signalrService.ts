@@ -96,7 +96,7 @@ export class SignalRService {
   }
 
   // Load conversations specifically for this logged-in seller
-  public async fetchConversations(sellerId: string | number): Promise<ChatConversation[]> {
+  public async fetchConversations(sellerId: number): Promise<ChatConversation[]> {
     try {
       const res = await fetch(`${this.serverUrl}/api/chat/conversations?sellerId=${sellerId}`, {
         headers: this.getAuthHeaders()
@@ -110,7 +110,7 @@ export class SignalRService {
   }
 
   // Load mobile push notifications specifically for this logged-in seller
-  public async fetchNotifications(sellerId: string | number): Promise<MobileInquiryNotification[]> {
+  public async fetchNotifications(sellerId: number): Promise<MobileInquiryNotification[]> {
     try {
       const res = await fetch(`${this.serverUrl}/api/chat/notifications?sellerId=${sellerId}`, {
         headers: this.getAuthHeaders()
@@ -160,7 +160,7 @@ export class SignalRService {
   }
 
   public async startConnection(
-    sellerId: string | number,
+    sellerId: number,
     onNewInquiry: (notification: MobileInquiryNotification) => void,
     onReceiveMessage: (message: ChatMessage) => void
   ): Promise<boolean> {
@@ -193,7 +193,7 @@ export class SignalRService {
 
       await this.hubConnection.start();
       // Register this mobile connection exclusively to this seller's channel
-      await this.hubConnection.invoke('RegisterSeller', String(sellerId));
+      await this.hubConnection.invoke('RegisterSeller', Number(sellerId));
       return true;
     } catch (err) {
       console.warn('SignalR mobile connection note (local fallback active):', err);

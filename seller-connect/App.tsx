@@ -348,7 +348,7 @@ export default function App() {
         setConversations(cachedConvs);
       }
 
-      const serverConvs = await signalRService.fetchConversations(sellerId);
+      const serverConvs = await signalRService.fetchConversations(activeSeller.id);
       if (!mounted) return;
 
       // Merge cached conversations with live backend conversations
@@ -381,7 +381,7 @@ export default function App() {
         );
       if (baseConvs.length === 0) {
         baseConvs = INITIAL_CONVERSATIONS.filter((c) => {
-          if (String(c.sellerId) !== sellerId) return false;
+          if (c.sellerId !== activeSeller.id) return false;
           const deletedTs = deletedConvsRef.current[c.id] || 0;
           return new Date(c.lastMessageAt).getTime() > deletedTs;
         });
@@ -420,7 +420,7 @@ export default function App() {
     // 2. Connect to SignalR and register strictly under this seller's ID
     signalRService
       .startConnection(
-        sellerId,
+        activeSeller.id,
         // Real-time Push Alert: When buyer sends an inquiry or message to this seller
         (newNotif: MobileInquiryNotification) => {
           if (!mounted) return;
@@ -472,7 +472,7 @@ export default function App() {
                 watchBrand: newNotif.watchBrand,
                 watchImage: newNotif.watchImage,
                 price: newNotif.price,
-                buyerId: 'buyer-new',
+                buyerId: Number(newNotif.buyerId || 0),
                 buyerName: newNotif.buyerName,
                 sellerId: activeSeller.id,
                 sellerName: activeSeller.name,
@@ -595,10 +595,10 @@ export default function App() {
     const sellerReply: ChatMessage = {
       id: `msg-seller-${Date.now()}`,
       conversationId: activeConversation.id,
-      listingId: String(activeConversation.listingId),
-      buyerId: String(activeConversation.buyerId),
+      listingId: Number(activeConversation.listingId),
+      buyerId: Number(activeConversation.buyerId),
       buyerName: activeConversation.buyerName,
-      sellerId: String(activeSeller.id),
+      sellerId: Number(activeSeller.id),
       sellerName: activeSeller.name,
       sender: 'seller',
       text: textToSend,
@@ -685,10 +685,10 @@ export default function App() {
     const qrMsg: ChatMessage = {
       id: `msg-seller-qr-${Date.now()}`,
       conversationId: activeConversation.id,
-      listingId: String(activeConversation.listingId),
-      buyerId: String(activeConversation.buyerId),
+      listingId: Number(activeConversation.listingId),
+      buyerId: Number(activeConversation.buyerId),
       buyerName: activeConversation.buyerName,
-      sellerId: String(activeSeller.id),
+      sellerId: Number(activeSeller.id),
       sellerName: activeSeller.name,
       sender: 'seller',
       text: `UPI Payment QR (${qr.label}) — Tap image to view & save.`,

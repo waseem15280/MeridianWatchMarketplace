@@ -5,7 +5,7 @@ namespace MyWatchMarketplace.ServiceCenter.Domain.Entities;
 
 public class ServiceRequest : BaseEntity
 {
-    public string UserId { get; set; } = string.Empty;
+    public int UserId { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public string? CustomerEmail { get; set; }
     public string? CustomerPhone { get; set; }

@@ -226,7 +226,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
 };
 
 export interface UserLogin {
-  id: string | number;
+  id: number;
   username: string;
   email: string;
   isActive?: boolean;
@@ -272,9 +272,9 @@ export type WatchCaseMaterial =
   | string;
 
 export interface SellerReview {
-  id: string | number;
-  sellerId: string;
-  buyerId: string;
+  id: number;
+  sellerId: number;
+  buyerId: number;
   buyerName: string;
   buyerAvatar?: string;
   rating: number; // 1-5
@@ -293,8 +293,8 @@ export interface SellerReview {
 }
 
 export interface UserAccount {
-  id: string | number;
-  userLoginId?: string | number;
+  id: number;
+  userLoginId?: number;
   name: string;
   email: string;
   role: UserRole;
@@ -315,8 +315,8 @@ export interface UserAccount {
 }
 
 export interface WatchListing {
-  id: string | number;
-  sellerId: string;
+  id: number;
+  sellerId: number;
   sellerName: string;
   sellerRating: number;
   sellerReviewCount: number;
@@ -362,12 +362,12 @@ export interface WatchListing {
   viewsCount: number;
   wishlistCount: number;
   isFeatured?: boolean;
-  fromPersonalCollectionId?: string | number;
+  fromPersonalCollectionId?: number;
 }
 
 export interface CollectionWatch {
-  id: string | number;
-  userId: string;
+  id: number;
+  userId: number;
   brand: string;
   model: string;
   referenceNumber: string;
@@ -384,20 +384,20 @@ export interface CollectionWatch {
   images: string[];
   notes?: string;
   isListedForSale: boolean;
-  listingId?: string | number;
+  listingId?: number;
   createdAt: string;
 }
 
 export interface OrderTransaction {
-  id: string | number;
-  listingId: string | number;
+  id: number;
+  listingId: number;
   watchModel: string;
   watchBrand: string;
   watchReference: string;
   watchImage: string;
-  buyerId: string;
+  buyerId: number;
   buyerName: string;
-  sellerId: string;
+  sellerId: number;
   sellerName: string;
   price: number;
   shippingFee: number;
@@ -433,11 +433,11 @@ export type ServiceWorkflowState =
 
 export interface ServiceRequestAuditLog {
   id: number;
-  serviceRequestId: number | string;
+  serviceRequestId: number;
   fromState: string;
   toState: string;
   action: string;
-  triggeredByUserId: string;
+  triggeredByUserId: number;
   triggeredByName: string;
   triggeredByRole: string;
   timestamp: string;
@@ -445,8 +445,8 @@ export interface ServiceRequestAuditLog {
 }
 
 export interface ServiceRequest {
-  id: number | string;
-  userId: string;
+  id: number;
+  userId: number;
   customerName: string;
   customerEmail?: string;
   customerPhone?: string;
@@ -475,9 +475,9 @@ export type SellerOnboardingType = 'new_user' | 'new_persona';
 export type SellerOnboardingStatus = 'pending' | 'approved' | 'rejected';
 
 export interface SellerOnboardingRequest {
-  id: string | number;
+  id: number;
   type: SellerOnboardingType;
-  userLoginId?: string | number;
+  userLoginId?: number;
   username: string;
   email: string;
   displayName: string;
@@ -492,9 +492,9 @@ export interface SellerOnboardingRequest {
 }
 
 export interface SellerDecisionNotification {
-  id: string | number;
-  requestId: string | number;
-  userLoginId?: string | number;
+  id: number;
+  requestId: number;
+  userLoginId?: number;
   username: string;
   email: string;
   status: 'approved' | 'rejected';
@@ -508,10 +508,10 @@ export interface SellerDecisionNotification {
 export interface ChatMessage {
   id: string;
   conversationId: string;
-  listingId: string | number;
-  buyerId: string | number;
+  listingId: number;
+  buyerId: number;
   buyerName: string;
-  sellerId: string | number;
+  sellerId: number;
   sellerName: string;
   sender: 'buyer' | 'seller';
   text: string;
@@ -525,14 +525,14 @@ export interface ChatMessage {
 
 export interface ChatConversation {
   id: string;
-  listingId: string | number;
+  listingId: number;
   watchModel: string;
   watchBrand: string;
   watchImage: string;
   price: number;
-  buyerId: string | number;
+  buyerId: number;
   buyerName: string;
-  sellerId: string | number;
+  sellerId: number;
   sellerName: string;
   lastMessage: string;
   lastMessageAt: string;
@@ -543,11 +543,12 @@ export interface ChatConversation {
 export interface MobileInquiryNotification {
   id: string;
   conversationId: string;
-  listingId: string | number;
+  listingId: number;
   watchModel: string;
   watchBrand: string;
   watchImage: string;
   price: number;
+  buyerId: number;
   buyerName: string;
   messageText: string;
   timestamp: string;

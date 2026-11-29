@@ -5,7 +5,7 @@ public record UpdateListingStatusRequest(string Status);
 public record WishlistCountDeltaRequest(int Delta);
 
 public record CreateListingFromVaultRequest(
-    string SellerId,
+    int SellerId,
     string SellerName,
     string Brand,
     string Model,
@@ -25,4 +25,4 @@ public record CreateListingFromVaultRequest(
 
 public record CreateListingResponse(int Id, string Status);
 
-public record SellerSaleNotificationRequest(string SellerId, decimal Amount);
+public record SellerSaleNotificationRequest(int SellerId, decimal Amount);

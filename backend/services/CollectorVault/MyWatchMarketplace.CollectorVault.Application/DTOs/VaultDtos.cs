@@ -2,7 +2,7 @@ namespace MyWatchMarketplace.CollectorVault.Application.DTOs;
 
 public record VaultWatchDto(
     int Id,
-    string UserId,
+    int UserId,
     string Brand,
     string Model,
     string ReferenceNumber,
@@ -24,7 +24,7 @@ public record VaultWatchDto(
 );
 
 public record CreateVaultWatchRequest(
-    string? UserId,
+    int? UserId,
     string Brand,
     string Model,
     string ReferenceNumber,
@@ -69,6 +69,6 @@ public record AddValuationRequest(
 public record ListVaultWatchForSaleRequest(
     decimal Price,
     string? Description,
-    string? SellerId,
+    int? SellerId,
     string? SellerName
 );

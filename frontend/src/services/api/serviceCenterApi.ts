@@ -2,7 +2,7 @@ import { request } from './client';
 import { ServiceRequest } from '../../types';
 
 export interface CreateServiceRequestPayload {
-  userId: string;
+  userId: number;
   customerName: string;
   customerEmail?: string;
   customerPhone?: string;
@@ -17,7 +17,7 @@ export interface CreateServiceRequestPayload {
 export interface TransitionRequestPayload {
   targetState: string;
   action: string;
-  userId: string;
+  userId: number;
   userName: string;
   userRole: string;
   estimatedPrice?: number;
@@ -53,7 +53,7 @@ export interface WorkflowDefinitionResponse {
 
 export const serviceCenterApi = {
   // GET /api/service-center?userId={userId}&role={role}
-  getServiceRequests: async (userId?: string | number, role?: string): Promise<ServiceRequest[]> => {
+  getServiceRequests: async (userId?: number, role?: string): Promise<ServiceRequest[]> => {
     const params = new URLSearchParams();
     if (userId) params.append('userId', String(userId));
     if (role) params.append('role', role);
@@ -62,7 +62,7 @@ export const serviceCenterApi = {
   },
 
   // GET /api/service-center/{id}
-  getServiceRequestById: async (id: string | number): Promise<ServiceRequest> => {
+  getServiceRequestById: async (id: number): Promise<ServiceRequest> => {
     return request<ServiceRequest>(`/api/service-center/${id}`);
   },
 
@@ -75,7 +75,7 @@ export const serviceCenterApi = {
   },
 
   // POST /api/service-center/{id}/transition
-  transitionServiceRequest: async (id: string | number, payload: TransitionRequestPayload): Promise<ServiceRequest> => {
+  transitionServiceRequest: async (id: number, payload: TransitionRequestPayload): Promise<ServiceRequest> => {
     return request<ServiceRequest>(`/api/service-center/${id}/transition`, {
       method: 'POST',
       body: JSON.stringify(payload)

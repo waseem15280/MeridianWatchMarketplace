@@ -4,7 +4,7 @@ namespace MyWatchMarketplace.CollectorVault.Domain.Entities;
 
 public class VaultWatch : BaseAuditableEntity<int>
 {
-    public string UserId { get; set; } = string.Empty;
+    public int UserId { get; set; }
 
     public string Brand { get; set; } = string.Empty;
 

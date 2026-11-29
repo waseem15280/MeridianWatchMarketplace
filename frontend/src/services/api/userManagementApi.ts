@@ -5,7 +5,7 @@ export interface LoginResponse {
   token: string;
   login: UserLogin;
   accounts: UserAccount[];
-  activeAccountId: string | number;
+  activeAccountId: number;
 }
 
 export interface RegisterRequest {
@@ -29,7 +29,7 @@ export interface AdminCreateUserRequest {
 }
 
 export interface CreateAccountRequest {
-  userLoginId: string | number;
+  userLoginId: number;
   name: string;
   email: string;
   role: UserRole;

@@ -13,8 +13,8 @@ public class SellerReviewConfiguration : IEntityTypeConfiguration<SellerReview>
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedOnAdd();
 
-        builder.Property(r => r.SellerId).HasMaxLength(64).IsRequired();
-        builder.Property(r => r.BuyerId).HasMaxLength(64).IsRequired();
+        builder.Property(r => r.SellerId).IsRequired();
+        builder.Property(r => r.BuyerId).IsRequired();
         builder.Property(r => r.BuyerName).HasMaxLength(100).IsRequired();
         builder.Property(r => r.BuyerAvatar).HasMaxLength(500);
         builder.Property(r => r.Rating).IsRequired();

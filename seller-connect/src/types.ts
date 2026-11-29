@@ -1,10 +1,10 @@
 export interface ChatMessage {
   id: string;
   conversationId: string;
-  listingId: string | number;
-  buyerId: string | number;
+  listingId: number;
+  buyerId: number;
   buyerName: string;
-  sellerId: string | number;
+  sellerId: number;
   sellerName: string;
   sender: 'buyer' | 'seller';
   text: string;
@@ -18,14 +18,14 @@ export interface ChatMessage {
 
 export interface ChatConversation {
   id: string;
-  listingId: string | number;
+  listingId: number;
   watchModel: string;
   watchBrand: string;
   watchImage: string;
   price: number;
-  buyerId: string | number;
+  buyerId: number;
   buyerName: string;
-  sellerId: string | number;
+  sellerId: number;
   sellerName: string;
   lastMessage: string;
   lastMessageAt: string;
@@ -36,11 +36,12 @@ export interface ChatConversation {
 export interface MobileInquiryNotification {
   id: string;
   conversationId: string;
-  listingId: string | number;
+  listingId: number;
   watchModel: string;
   watchBrand: string;
   watchImage: string;
   price: number;
+  buyerId: number;
   buyerName: string;
   messageText: string;
   timestamp: string;
@@ -48,7 +49,7 @@ export interface MobileInquiryNotification {
 }
 
 export interface SellerProfile {
-  id: string | number;
+  id: number;
   name: string;
   email: string;
   location: string;
@@ -58,7 +59,7 @@ export interface SellerProfile {
 }
 
 export interface UserAccount {
-  id: string | number;
+  id: number;
   userLoginId: number;
   name: string;
   email: string;

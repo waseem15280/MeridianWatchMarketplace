@@ -56,13 +56,13 @@ app.MapGet("/api/collector-vault/health", () => Results.Ok(new { status = "Healt
    .WithName("CollectorVaultHealth");
 
 // 1. GET /api/collector-vault/watches?userId={userId}
-vaultApi.MapGet("/", async (string? userId, CollectorVaultDbContext db) =>
+vaultApi.MapGet("/", async (int? userId, CollectorVaultDbContext db) =>
 {
     var query = db.VaultWatches.AsNoTracking().AsQueryable();
 
-    if (!string.IsNullOrWhiteSpace(userId))
+    if (userId.HasValue && userId.Value > 0)
     {
-        query = query.Where(w => w.UserId == userId);
+        query = query.Where(w => w.UserId == userId.Value);
     }
 
     var list = await query.OrderByDescending(w => w.CreatedAt)
@@ -127,7 +127,7 @@ vaultApi.MapPost("/", async (CreateVaultWatchRequest request, CollectorVaultDbCo
 {
     var watch = new VaultWatch
     {
-        UserId = request.UserId ?? "1",
+        UserId = request.UserId ?? 1,
         Brand = request.Brand,
         Model = request.Model,
         ReferenceNumber = request.ReferenceNumber,

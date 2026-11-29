@@ -38,7 +38,7 @@ export const SellerConnectChatModal: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const conversationId = chatWatch
-    ? `conv-${chatWatch.id}-${currentUser.id || 'guest-buyer'}`
+    ? `conv-${chatWatch.id}-${currentUser.id || 0}`
     : '';
 
   // Scroll to bottom on new message
@@ -108,10 +108,10 @@ export const SellerConnectChatModal: React.FC = () => {
         const initialBuyerMessage: ChatMessage = {
           id: `msg-${Date.now()}-init`,
           conversationId,
-          listingId: String(chatWatch.id),
-          buyerId: String(currentUser.id || 'buyer-1'),
+          listingId: Number(chatWatch.id),
+          buyerId: Number(currentUser.id || 0),
           buyerName: currentUser.name || 'Interested Buyer',
-          sellerId: String(chatWatch.sellerId),
+          sellerId: Number(chatWatch.sellerId),
           sellerName: chatWatch.sellerName,
           sender: 'buyer',
           text: `Hello ${chatWatch.sellerName}, I am inquiring about the ${chatWatch.brand} ${chatWatch.model} (Ref: ${chatWatch.referenceNumber || 'N/A'}) listed on THC for ₹${chatWatch.price.toLocaleString()}. Is this timepiece still available for purchase?`,
@@ -244,10 +244,10 @@ export const SellerConnectChatModal: React.FC = () => {
     const newMsg: ChatMessage = {
       id: `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       conversationId,
-      listingId: String(chatWatch.id),
-      buyerId: String(currentUser.id || 'buyer-1'),
+      listingId: Number(chatWatch.id),
+      buyerId: Number(currentUser.id || 0),
       buyerName: currentUser.name || 'Interested Buyer',
-      sellerId: String(chatWatch.sellerId),
+      sellerId: Number(chatWatch.sellerId),
       sellerName: chatWatch.sellerName,
       sender: 'buyer',
       text: inputText.trim(),
@@ -292,10 +292,10 @@ export const SellerConnectChatModal: React.FC = () => {
     const sellerReply: ChatMessage = {
       id: `msg-${Date.now()}-seller`,
       conversationId,
-      listingId: String(chatWatch.id),
-      buyerId: String(currentUser.id || 'buyer-1'),
+      listingId: Number(chatWatch.id),
+      buyerId: Number(currentUser.id || 0),
       buyerName: currentUser.name || 'Interested Buyer',
-      sellerId: String(chatWatch.sellerId),
+      sellerId: Number(chatWatch.sellerId),
       sellerName: chatWatch.sellerName,
       sender: 'seller',
       text: replyText,

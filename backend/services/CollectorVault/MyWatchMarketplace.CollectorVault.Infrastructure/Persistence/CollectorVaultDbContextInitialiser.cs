@@ -28,6 +28,10 @@ public class CollectorVaultDbContextInitialiser
                 {
                     await _context.Database.MigrateAsync();
                 }
+
+                await _context.Database.ExecuteSqlRawAsync(
+                    @"ALTER TABLE ""VaultWatches"" ALTER COLUMN ""UserId"" TYPE integer USING (CASE WHEN ""UserId"" ~ '^[0-9]+$' THEN ""UserId""::integer ELSE 1 END);"
+                );
             }
 
             await SeedAsync();
@@ -51,7 +55,7 @@ public class CollectorVaultDbContextInitialiser
             new()
             {
                 Id = 1,
-                UserId = "1",
+                UserId = 1,
                 Brand = "Omega",
                 Model = "Speedmaster Professional \"Pre-Moon\"",
                 ReferenceNumber = "145.022-69ST",
@@ -76,7 +80,7 @@ public class CollectorVaultDbContextInitialiser
             new()
             {
                 Id = 2,
-                UserId = "1",
+                UserId = 1,
                 Brand = "Cartier",
                 Model = "Santos de Cartier Medium",
                 ReferenceNumber = "WSSA0029",
@@ -101,7 +105,7 @@ public class CollectorVaultDbContextInitialiser
             new()
             {
                 Id = 3,
-                UserId = "1",
+                UserId = 1,
                 Brand = "Tudor",
                 Model = "Black Bay 58 \"Navy Blue\"",
                 ReferenceNumber = "M79030B-0001",

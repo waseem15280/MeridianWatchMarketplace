@@ -2,7 +2,7 @@ namespace MyWatchMarketplace.BuyerWishlist.Application.DTOs;
 
 public record WishlistItemDto(
     int Id,
-    string BuyerId,
+    int BuyerId,
     int ListingId,
     string? WatchBrand,
     string? WatchModel,
@@ -13,7 +13,7 @@ public record WishlistItemDto(
 );
 
 public record AddWishlistItemRequest(
-    string? BuyerId,
+    int? BuyerId,
     int ListingId,
     string? WatchBrand,
     string? WatchModel,

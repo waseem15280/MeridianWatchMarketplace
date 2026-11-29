@@ -15,7 +15,7 @@ public class SellerHubClient : ISellerHubClient
         _logger = logger;
     }
 
-    public async Task<bool> IncrementSalesCountAsync(string sellerId, decimal amount, CancellationToken cancellationToken = default)
+    public async Task<bool> IncrementSalesCountAsync(int sellerId, decimal amount, CancellationToken cancellationToken = default)
     {
         try
         {

@@ -3,9 +3,9 @@ import { OrderTransaction } from '../../types';
 
 export const customerOrdersApi = {
   // GET /api/customer-orders?userId={userId}&role={role}
-  getOrders: async (userId?: string, role?: 'buyer' | 'seller'): Promise<OrderTransaction[]> => {
+  getOrders: async (userId?: number, role?: 'buyer' | 'seller'): Promise<OrderTransaction[]> => {
     const params = new URLSearchParams();
-    if (userId) params.append('userId', userId);
+    if (userId) params.append('userId', String(userId));
     if (role) params.append('role', role);
 
     const queryString = params.toString();
@@ -14,20 +14,20 @@ export const customerOrdersApi = {
   },
 
   // GET /api/customer-orders/{id}
-  getOrderById: async (id: string | number): Promise<OrderTransaction> => {
+  getOrderById: async (id: number): Promise<OrderTransaction> => {
     return request<OrderTransaction>(`/api/customer-orders/${encodeURIComponent(id)}`);
   },
 
   // POST /api/customer-orders (Checkout)
   createOrder: async (data: {
-    listingId: string | number;
+    listingId: number;
     watchModel: string;
     watchBrand: string;
     watchReference: string;
     watchImage: string;
-    buyerId?: string;
+    buyerId?: number;
     buyerName?: string;
-    sellerId: string;
+    sellerId: number;
     sellerName: string;
     price: number;
     shippingFee: number;
@@ -41,7 +41,7 @@ export const customerOrdersApi = {
   },
 
   // PATCH /api/customer-orders/{id}/status
-  updateOrderStatus: async (id: string | number, status: OrderTransaction['status'], trackingNumber?: string): Promise<OrderTransaction> => {
+  updateOrderStatus: async (id: number, status: OrderTransaction['status'], trackingNumber?: string): Promise<OrderTransaction> => {
     return request<OrderTransaction>(`/api/customer-orders/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status, trackingNumber })

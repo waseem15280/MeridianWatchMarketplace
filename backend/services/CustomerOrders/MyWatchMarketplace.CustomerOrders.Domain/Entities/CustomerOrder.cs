@@ -14,11 +14,11 @@ public class CustomerOrder : BaseAuditableEntity<int>
 
     public string WatchImage { get; set; } = string.Empty;
 
-    public string BuyerId { get; set; } = string.Empty;
+    public int BuyerId { get; set; }
 
     public string BuyerName { get; set; } = string.Empty;
 
-    public string SellerId { get; set; } = string.Empty;
+    public int SellerId { get; set; }
 
     public string SellerName { get; set; } = string.Empty;
 

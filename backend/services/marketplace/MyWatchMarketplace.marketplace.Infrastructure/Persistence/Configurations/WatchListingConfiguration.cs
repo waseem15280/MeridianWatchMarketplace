@@ -14,7 +14,6 @@ public class WatchListingConfiguration : IEntityTypeConfiguration<WatchListing>
         builder.Property(w => w.Id).ValueGeneratedOnAdd();
 
         builder.Property(w => w.SellerId)
-            .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(w => w.SellerName)

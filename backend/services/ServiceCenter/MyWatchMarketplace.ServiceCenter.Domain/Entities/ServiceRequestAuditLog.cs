@@ -12,7 +12,7 @@ public class ServiceRequestAuditLog : BaseEntity
     public ServiceWorkflowState ToState { get; set; }
     public string Action { get; set; } = string.Empty;
 
-    public string TriggeredByUserId { get; set; } = string.Empty;
+    public int TriggeredByUserId { get; set; }
     public string TriggeredByName { get; set; } = string.Empty;
     public string TriggeredByRole { get; set; } = string.Empty;
 

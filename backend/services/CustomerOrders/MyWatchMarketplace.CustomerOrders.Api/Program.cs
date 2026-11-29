@@ -56,18 +56,18 @@ app.MapGet("/api/customer-orders/health", () => Results.Ok(new { status = "Healt
    .WithName("CustomerOrdersHealth");
 
 // 1. GET /api/customer-orders?buyerId={buyerId}&sellerId={sellerId}
-ordersApi.MapGet("/", async (string? buyerId, string? sellerId, CustomerOrdersDbContext db) =>
+ordersApi.MapGet("/", async (int? buyerId, int? sellerId, CustomerOrdersDbContext db) =>
 {
     var query = db.CustomerOrders.AsNoTracking().AsQueryable();
 
-    if (!string.IsNullOrWhiteSpace(buyerId))
+    if (buyerId.HasValue && buyerId.Value > 0)
     {
-        query = query.Where(o => o.BuyerId == buyerId);
+        query = query.Where(o => o.BuyerId == buyerId.Value);
     }
 
-    if (!string.IsNullOrWhiteSpace(sellerId))
+    if (sellerId.HasValue && sellerId.Value > 0)
     {
-        query = query.Where(o => o.SellerId == sellerId);
+        query = query.Where(o => o.SellerId == sellerId.Value);
     }
 
     var orders = await query.OrderByDescending(o => o.CreatedAt)
@@ -133,7 +133,7 @@ ordersApi.MapPost("/", async (
     CustomerOrdersDbContext db,
     IMarketplaceClient marketplaceClient) =>
 {
-    var buyerId = request.BuyerId ?? "4";
+    var buyerId = request.BuyerId ?? 4;
     var buyerName = request.BuyerName ?? "Julian Sterling";
     var totalAmount = request.Price + request.ShippingFee;
 

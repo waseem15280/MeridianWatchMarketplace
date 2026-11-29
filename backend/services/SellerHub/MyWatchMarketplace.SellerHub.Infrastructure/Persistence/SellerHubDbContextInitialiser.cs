@@ -31,7 +31,9 @@ public class SellerHubDbContextInitialiser
 
                 await _context.Database.ExecuteSqlRawAsync(
                     @"ALTER TABLE ""SellerProfiles"" ADD COLUMN IF NOT EXISTS ""IsKycDone"" boolean NOT NULL DEFAULT false;
-                      DROP TABLE IF EXISTS ""SellerOfferNegotiations"";"
+                      DROP TABLE IF EXISTS ""SellerOfferNegotiations"";
+                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 1 END);
+                      ALTER TABLE ""SellerReviews"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 4 END);"
                 );
             }
 
@@ -144,8 +146,8 @@ public class SellerHubDbContextInitialiser
             new()
             {
                 Id = 1,
-                SellerId = "7",
-                BuyerId = "4",
+                SellerId = 7,
+                BuyerId = 4,
                 BuyerName = "Julian Sterling",
                 BuyerAvatar = "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80",
                 Rating = 5,
@@ -166,8 +168,8 @@ public class SellerHubDbContextInitialiser
             new()
             {
                 Id = 2,
-                SellerId = "1",
-                BuyerId = "4",
+                SellerId = 1,
+                BuyerId = 4,
                 BuyerName = "Julian Sterling",
                 BuyerAvatar = "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80",
                 Rating = 5,

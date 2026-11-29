@@ -2,7 +2,7 @@ import { SellerProfile, ChatConversation, MobileInquiryNotification } from '../t
 
 export const INITIAL_SELLERS: SellerProfile[] = [
   {
-    id: '7',
+    id: 7,
     name: 'Geneva Horology Gallery',
     email: 'contact@genevahorology.ch',
     location: 'Geneva, Switzerland',
@@ -11,7 +11,7 @@ export const INITIAL_SELLERS: SellerProfile[] = [
     phone: '+41 22 819 4000'
   },
   {
-    id: '1',
+    id: 1,
     name: 'Alexander Vance (Dealer Studio)',
     email: 'alexander.vance@horology.com',
     location: 'New York, USA',
@@ -20,7 +20,7 @@ export const INITIAL_SELLERS: SellerProfile[] = [
     phone: '+1 212 555 0199'
   },
   {
-    id: '8',
+    id: 8,
     name: 'Crown & Caliber Atelier',
     email: 'vault@crowncaliber.co.uk',
     location: 'Mayfair, London, UK',
@@ -29,7 +29,7 @@ export const INITIAL_SELLERS: SellerProfile[] = [
     phone: '+44 20 7946 0912'
   },
   {
-    id: '9',
+    id: 9,
     name: 'Ginza Chrono Vault',
     email: 'tokyo@ginzachronovault.jp',
     location: 'Ginza, Tokyo, Japan',
@@ -41,15 +41,15 @@ export const INITIAL_SELLERS: SellerProfile[] = [
 
 export const INITIAL_CONVERSATIONS: ChatConversation[] = [
   {
-    id: 'conv-1-buyer-101',
-    listingId: '1',
+    id: 'conv-1-101',
+    listingId: 1,
     watchModel: 'Cosmograph Daytona "Panda"',
     watchBrand: 'Rolex',
     watchImage: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
     price: 31500,
-    buyerId: 'buyer-101',
+    buyerId: 101,
     buyerName: 'Arjun Mehta',
-    sellerId: '7',
+    sellerId: 7,
     sellerName: 'Geneva Horology Gallery',
     lastMessage: 'Is this timepiece still available for purchase with original box?',
     lastMessageAt: new Date(Date.now() - 10 * 60000).toISOString(),
@@ -61,12 +61,13 @@ export const INITIAL_CONVERSATIONS: ChatConversation[] = [
 export const INITIAL_NOTIFICATIONS: MobileInquiryNotification[] = [
   {
     id: 'notif-seed-1',
-    conversationId: 'conv-1-buyer-101',
-    listingId: '1',
+    conversationId: 'conv-1-101',
+    listingId: 1,
     watchModel: 'Cosmograph Daytona "Panda"',
     watchBrand: 'Rolex',
     watchImage: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
     price: 31500,
+    buyerId: 101,
     buyerName: 'Arjun Mehta',
     messageText: 'Buyer inquiry received for Rolex Cosmograph Daytona "Panda" ($31,500).',
     timestamp: new Date(Date.now() - 10 * 60000).toISOString(),

@@ -2,7 +2,7 @@ namespace MyWatchMarketplace.marketplace.Application.DTOs;
 
 public record WatchListingDto(
     int Id,
-    string SellerId,
+    int SellerId,
     string SellerName,
     double SellerRating,
     int SellerReviewCount,
@@ -43,7 +43,7 @@ public record WatchListingDto(
 );
 
 public record CreateWatchListingRequest(
-    object? SellerId,
+    int? SellerId,
     string? SellerName,
     double? SellerRating,
     int? SellerReviewCount,

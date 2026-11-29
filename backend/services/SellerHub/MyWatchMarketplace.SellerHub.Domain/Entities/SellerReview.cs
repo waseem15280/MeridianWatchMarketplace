@@ -5,9 +5,9 @@ namespace MyWatchMarketplace.SellerHub.Domain.Entities;
 
 public class SellerReview : BaseAuditableEntity<int>
 {
-    public string SellerId { get; set; } = string.Empty;
+    public int SellerId { get; set; }
 
-    public string BuyerId { get; set; } = string.Empty;
+    public int BuyerId { get; set; }
 
     public string BuyerName { get; set; } = string.Empty;
 

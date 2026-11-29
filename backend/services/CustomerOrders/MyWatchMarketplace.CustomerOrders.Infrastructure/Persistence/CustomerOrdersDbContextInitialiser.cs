@@ -30,7 +30,9 @@ public class CustomerOrdersDbContextInitialiser
                 }
 
                 await _context.Database.ExecuteSqlRawAsync(
-                    @"DROP TABLE IF EXISTS ""BuyerOffers"";"
+                    @"DROP TABLE IF EXISTS ""BuyerOffers"";
+                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""BuyerId"" TYPE integer USING (CASE WHEN ""BuyerId"" ~ '^[0-9]+$' THEN ""BuyerId""::integer ELSE 4 END);
+                      ALTER TABLE ""CustomerOrders"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN ""SellerId"" ~ '^[0-9]+$' THEN ""SellerId""::integer ELSE 1 END);"
                 );
             }
 
@@ -60,9 +62,9 @@ public class CustomerOrdersDbContextInitialiser
                 WatchBrand = "Omega",
                 WatchReference = "310.30.42.50.01.002",
                 WatchImage = "https://images.unsplash.com/photo-1547996160-71dfa63582d8?auto=format&fit=crop&w=1200&q=80",
-                BuyerId = "4",
+                BuyerId = 4,
                 BuyerName = "Julian Sterling",
-                SellerId = "1",
+                SellerId = 1,
                 SellerName = "Alexander Vance",
                 Price = 6800m,
                 ShippingFee = 150m,
@@ -83,9 +85,9 @@ public class CustomerOrdersDbContextInitialiser
                 WatchBrand = "Rolex",
                 WatchReference = "126610LV",
                 WatchImage = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
-                BuyerId = "4",
+                BuyerId = 4,
                 BuyerName = "Julian Sterling",
-                SellerId = "8",
+                SellerId = 8,
                 SellerName = "Crown & Caliber Atelier",
                 Price = 14200m,
                 ShippingFee = 150m,

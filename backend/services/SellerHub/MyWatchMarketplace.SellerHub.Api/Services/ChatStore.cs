@@ -24,6 +24,7 @@ public static class ChatStore
                 WatchBrand: message.WatchBrand ?? "THC",
                 WatchImage: message.ImageUrl ?? "",
                 Price: message.Price ?? 0m,
+                BuyerId: message.BuyerId,
                 BuyerName: message.BuyerName,
                 MessageText: message.Text,
                 Timestamp: DateTimeOffset.UtcNow,
@@ -33,7 +34,7 @@ public static class ChatStore
         }
     }
 
-    public static List<ChatMessageDto> GetMessages(string? conversationId, string? listingId, string? buyerId)
+    public static List<ChatMessageDto> GetMessages(string? conversationId, int? listingId, int? buyerId)
     {
         var query = _messages.Where(m => !_deletedMessageIds.ContainsKey(m.Id));
 
@@ -43,16 +44,16 @@ public static class ChatStore
         }
         else
         {
-            if (!string.IsNullOrWhiteSpace(listingId))
-                query = query.Where(m => m.ListingId == listingId);
-            if (!string.IsNullOrWhiteSpace(buyerId))
-                query = query.Where(m => m.BuyerId == buyerId);
+            if (listingId.HasValue && listingId.Value > 0)
+                query = query.Where(m => m.ListingId == listingId.Value);
+            if (buyerId.HasValue && buyerId.Value > 0)
+                query = query.Where(m => m.BuyerId == buyerId.Value);
         }
 
         return query.OrderBy(m => m.CreatedAt).ToList();
     }
 
-    public static List<ChatConversationDto> GetConversationsForSeller(string sellerId)
+    public static List<ChatConversationDto> GetConversationsForSeller(int sellerId)
     {
         var sellerMessages = _messages
             .Where(m => m.SellerId == sellerId && !_deletedMessageIds.ContainsKey(m.Id))
@@ -87,7 +88,7 @@ public static class ChatStore
         return list.OrderByDescending(c => c.LastMessageAt).ToList();
     }
 
-    public static List<MobileNotificationDto> GetNotificationsForSeller(string sellerId)
+    public static List<MobileNotificationDto> GetNotificationsForSeller(int sellerId)
     {
         // Find all notifications corresponding to conversations owned by this seller
         var sellerConvIds = _messages.Where(m => m.SellerId == sellerId).Select(m => m.ConversationId).ToHashSet();

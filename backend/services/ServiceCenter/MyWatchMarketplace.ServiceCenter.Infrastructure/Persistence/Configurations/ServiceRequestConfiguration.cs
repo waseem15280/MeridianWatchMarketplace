@@ -11,7 +11,6 @@ public class ServiceRequestConfiguration : IEntityTypeConfiguration<ServiceReque
         builder.HasKey(s => s.Id);
 
         builder.Property(s => s.UserId)
-            .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(s => s.CustomerName)
@@ -97,7 +96,6 @@ public class ServiceRequestAuditLogConfiguration : IEntityTypeConfiguration<Serv
             .IsRequired();
 
         builder.Property(a => a.TriggeredByUserId)
-            .HasMaxLength(64)
             .IsRequired();
 
         builder.Property(a => a.TriggeredByName)

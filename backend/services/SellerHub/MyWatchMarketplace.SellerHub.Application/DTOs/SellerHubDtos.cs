@@ -34,8 +34,8 @@ public record UpdateSellerProfileRequest(
 
 public record SellerReviewDto(
     int Id,
-    string SellerId,
-    string BuyerId,
+    int SellerId,
+    int BuyerId,
     string BuyerName,
     string? BuyerAvatar,
     int Rating,
@@ -49,8 +49,8 @@ public record SellerReviewDto(
 );
 
 public record CreateSellerReviewRequest(
-    string SellerId,
-    string BuyerId,
+    int SellerId,
+    int BuyerId,
     string BuyerName,
     string? BuyerAvatar,
     int Rating,

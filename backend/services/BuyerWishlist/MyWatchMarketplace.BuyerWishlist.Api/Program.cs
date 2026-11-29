@@ -62,15 +62,15 @@ app.MapGet("/api/buyer-wishlist/health", () => Results.Ok(new { status = "Health
    .WithName("BuyerWishlistHealth");
 
 // 1. GET /api/buyer-wishlist?buyerId={buyerId}
-wishlistApi.MapGet("/", async (string? buyerId, BuyerWishlistDbContext db) =>
+wishlistApi.MapGet("/", async (int? buyerId, BuyerWishlistDbContext db) =>
 {
-    if (string.IsNullOrWhiteSpace(buyerId))
+    if (!buyerId.HasValue || buyerId.Value <= 0)
     {
         return Results.Ok(new List<WishlistItemDto>());
     }
 
     var items = await db.WishlistItems.AsNoTracking()
-        .Where(w => w.BuyerId == buyerId)
+        .Where(w => w.BuyerId == buyerId.Value)
         .OrderByDescending(w => w.AddedAt)
         .Select(w => new WishlistItemDto(
             w.Id,
@@ -88,15 +88,15 @@ wishlistApi.MapGet("/", async (string? buyerId, BuyerWishlistDbContext db) =>
 });
 
 // 2. GET /api/buyer-wishlist/check?buyerId={buyerId}&listingId={listingId}
-wishlistApi.MapGet("/check", async (string? buyerId, int listingId, BuyerWishlistDbContext db) =>
+wishlistApi.MapGet("/check", async (int? buyerId, int listingId, BuyerWishlistDbContext db) =>
 {
-    if (string.IsNullOrWhiteSpace(buyerId))
+    if (!buyerId.HasValue || buyerId.Value <= 0)
     {
         return Results.Ok(new { inWishlist = false });
     }
 
     var exists = await db.WishlistItems.AsNoTracking()
-        .AnyAsync(w => w.BuyerId == buyerId && w.ListingId == listingId);
+        .AnyAsync(w => w.BuyerId == buyerId.Value && w.ListingId == listingId);
 
     return Results.Ok(new { inWishlist = exists });
 });
@@ -107,11 +107,11 @@ wishlistApi.MapPost("/", async (
     BuyerWishlistDbContext db,
     IMarketplaceClient marketplaceClient) =>
 {
-    var buyerId = request.BuyerId;
-    if (string.IsNullOrWhiteSpace(buyerId))
+    if (!request.BuyerId.HasValue || request.BuyerId.Value <= 0)
     {
-        return Results.BadRequest(new { message = "BuyerId is required." });
+        return Results.BadRequest(new { message = "Valid numeric BuyerId is required." });
     }
+    var buyerId = request.BuyerId.Value;
 
     var existing = await db.WishlistItems
         .FirstOrDefaultAsync(w => w.BuyerId == buyerId && w.ListingId == request.ListingId);
@@ -169,17 +169,17 @@ wishlistApi.MapPost("/", async (
 // 4. DELETE /api/buyer-wishlist/{listingId:int}?buyerId={buyerId} (INTER-SERVICE: BuyerWishlist -> Marketplace)
 wishlistApi.MapDelete("/{listingId:int}", async (
     int listingId,
-    string? buyerId,
+    int? buyerId,
     BuyerWishlistDbContext db,
     IMarketplaceClient marketplaceClient) =>
 {
-    if (string.IsNullOrWhiteSpace(buyerId))
+    if (!buyerId.HasValue || buyerId.Value <= 0)
     {
-        return Results.BadRequest(new { message = "BuyerId is required." });
+        return Results.BadRequest(new { message = "Valid numeric BuyerId is required." });
     }
 
     var item = await db.WishlistItems
-        .FirstOrDefaultAsync(w => w.BuyerId == buyerId && w.ListingId == listingId);
+        .FirstOrDefaultAsync(w => w.BuyerId == buyerId.Value && w.ListingId == listingId);
 
     if (item is null) return Results.NotFound();
 
@@ -193,14 +193,14 @@ wishlistApi.MapDelete("/{listingId:int}", async (
 });
 
 // 5. DELETE /api/buyer-wishlist/clear?buyerId={buyerId}
-wishlistApi.MapDelete("/clear", async (string? buyerId, BuyerWishlistDbContext db) =>
+wishlistApi.MapDelete("/clear", async (int? buyerId, BuyerWishlistDbContext db) =>
 {
-    if (string.IsNullOrWhiteSpace(buyerId))
+    if (!buyerId.HasValue || buyerId.Value <= 0)
     {
-        return Results.BadRequest(new { message = "BuyerId is required." });
+        return Results.BadRequest(new { message = "Valid numeric BuyerId is required." });
     }
 
-    var items = await db.WishlistItems.Where(w => w.BuyerId == buyerId).ToListAsync();
+    var items = await db.WishlistItems.Where(w => w.BuyerId == buyerId.Value).ToListAsync();
 
     db.WishlistItems.RemoveRange(items);
     await db.SaveChangesAsync();

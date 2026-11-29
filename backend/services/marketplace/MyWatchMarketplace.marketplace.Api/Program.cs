@@ -321,11 +321,9 @@ listingsApi.MapPost("/", async (CreateWatchListingRequest request, MarketplaceDb
             }
         }
 
-        var sellerIdStr = request.SellerId?.ToString()?.Trim();
-
         var listing = new WatchListing
         {
-            SellerId = !string.IsNullOrWhiteSpace(sellerIdStr) ? sellerIdStr : "1",
+            SellerId = request.SellerId ?? 1,
             SellerName = !string.IsNullOrWhiteSpace(request.SellerName) ? request.SellerName : "Verified Seller",
             SellerRating = request.SellerRating ?? 0.0,
             SellerReviewCount = request.SellerReviewCount ?? 0,
