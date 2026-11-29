@@ -62,25 +62,3 @@ public record CreateSellerReviewRequest(
 );
 
 public record ReviewReplyRequest(string SellerReply);
-
-public record SellerOfferNegotiationDto(
-    int Id,
-    string SellerId,
-    int ListingId,
-    string BuyerId,
-    string BuyerName,
-    string WatchModel,
-    string WatchBrand,
-    string WatchImage,
-    decimal OfferAmount,
-    decimal OriginalListingPrice,
-    decimal? CounterAmount,
-    string Message,
-    string Status,
-    DateTimeOffset CreatedAt
-);
-
-public record RespondToSellerOfferRequest(
-    string Status,
-    decimal? CounterAmount
-);

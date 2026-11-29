@@ -1,5 +1,5 @@
 import { request } from './client';
-import { OrderTransaction, WatchOffer } from '../../types';
+import { OrderTransaction } from '../../types';
 
 export const customerOrdersApi = {
   // GET /api/customer-orders?userId={userId}&role={role}
@@ -45,39 +45,6 @@ export const customerOrdersApi = {
     return request<OrderTransaction>(`/api/customer-orders/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status, trackingNumber })
-    });
-  },
-
-  // GET /api/customer-orders/offers?buyerId={buyerId}
-  getBuyerOffers: async (buyerId?: string): Promise<WatchOffer[]> => {
-    const endpoint = buyerId ? `/api/customer-orders/offers?buyerId=${encodeURIComponent(buyerId)}` : '/api/customer-orders/offers';
-    return request<WatchOffer[]>(endpoint);
-  },
-
-  // POST /api/customer-orders/offers
-  createOffer: async (data: {
-    listingId: string | number;
-    buyerId?: string;
-    buyerName?: string;
-    sellerId: string;
-    watchModel: string;
-    watchBrand: string;
-    watchImage: string;
-    offerAmount: number;
-    originalListingPrice: number;
-    message: string;
-  }): Promise<WatchOffer> => {
-    return request<WatchOffer>('/api/customer-orders/offers', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    });
-  },
-
-  // PATCH /api/customer-orders/offers/{offerId}/respond
-  respondToOffer: async (offerId: string | number, status: string, counterAmount?: number): Promise<WatchOffer> => {
-    return request<WatchOffer>(`/api/customer-orders/offers/${encodeURIComponent(offerId)}/respond`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, counterAmount })
     });
   }
 };

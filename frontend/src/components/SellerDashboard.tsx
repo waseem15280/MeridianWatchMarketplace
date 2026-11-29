@@ -39,17 +39,14 @@ export const SellerDashboard: React.FC = () => {
     listFromCollection,
     getSellerReviews,
     replyToSellerReview,
-    offers,
-    respondToOffer,
     setSelectedWatch,
     showToast,
     hasPermission
   } = useMarketplace();
 
-  const [activeSubTab, setActiveSubTab] = useState<'listings' | 'from-collection' | 'reviews' | 'offers'>('listings');
+  const [activeSubTab, setActiveSubTab] = useState<'listings' | 'from-collection' | 'reviews'>('listings');
   const [collectionImportPrice, setCollectionImportPrice] = useState<{ [id: string]: number }>({});
   const [replyInput, setReplyInput] = useState<{ [reviewId: string]: string }>({});
-  const [counterPriceInput, setCounterPriceInput] = useState<{ [offerId: string]: number }>({});
 
   // Granular Permission checks for Seller Hub
   const canManageAllSellers = hasPermission('manage_seller_hub');
@@ -64,9 +61,6 @@ export const SellerDashboard: React.FC = () => {
     : listings.filter((l) => String(l.sellerId) === String(currentUser.id));
   const myActiveListings = myListings.filter((l) => l.status === 'active');
   const myReviews = getSellerReviews(String(currentUser.id));
-  const myReceivedOffers = (canManageAllSellers && viewAllSellers)
-    ? offers
-    : offers.filter((o) => String(o.sellerId) === String(currentUser.id));
 
   // Unlisted collection watches
   const unlistedCollection = collection.filter((c) => String(c.userId) === String(currentUser.id) && !c.isListedForSale);
@@ -267,21 +261,6 @@ export const SellerDashboard: React.FC = () => {
           <Star className="w-3.5 h-3.5 fill-[#967139] text-[#967139]" />
           <span>Buyer Reviews & Ratings ({myReviews.length})</span>
         </button>
-
-        {isFeatureEnabled('ordersAndOffers') && (
-          <button
-            id="seller-tab-offers"
-            onClick={() => setActiveSubTab('offers')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-              activeSubTab === 'offers'
-                ? 'bg-[#1C1917] text-[#FAF8F5] shadow-sm'
-                : 'bg-[#FAF8F5] text-[#57534E] border border-[#D8D0C5] hover:bg-[#EDE8E0]'
-            }`}
-          >
-            <IndianRupee className="w-3.5 h-3.5" />
-            <span>Buyer Offers ({myReceivedOffers.length})</span>
-          </button>
-        )}
       </div>
 
       {/* Tab 1: My Listings Manager */}
@@ -671,97 +650,6 @@ export const SellerDashboard: React.FC = () => {
                       </button>
                     </div>
                   )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Tab 4: Received Buyer Offers */}
-      {activeSubTab === 'offers' && isFeatureEnabled('ordersAndOffers') && (
-        <div className="space-y-4">
-          <h3 className="text-sm font-serif font-bold text-[#1C1917] uppercase tracking-wider">
-            Incoming Buyer Offers ({myReceivedOffers.length})
-          </h3>
-
-          {myReceivedOffers.length === 0 ? (
-            <div className="p-12 text-center bg-[#FFFFFF] rounded-3xl border border-[#E5DFD5] space-y-3">
-              <IndianRupee className="w-8 h-8 text-[#8C7D70] mx-auto" />
-              <h4 className="text-sm font-serif font-bold text-[#1C1917]">No Pending Offers</h4>
-              <p className="text-xs text-[#78716C]">
-                When buyers make offers on your listed timepieces, they will appear here for review.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {myReceivedOffers.map((offer) => (
-                <div
-                  key={offer.id}
-                  id={`seller-offer-${offer.id}`}
-                  className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD5] space-y-4 shadow-2xs"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={offer.watchImage}
-                        alt={offer.watchModel}
-                        referrerPolicy="no-referrer"
-                        className="w-14 h-14 rounded-xl object-cover bg-[#EDE8E0] border border-[#D8D0C5] shrink-0"
-                      />
-                      <div>
-                        <div className="text-xs font-serif font-bold text-[#967139]">
-                          {offer.watchBrand}
-                        </div>
-                        <h4 className="text-sm font-serif font-bold text-[#1C1917]">{offer.watchModel}</h4>
-                        <div className="text-xs text-[#78716C] mt-0.5">
-                          From buyer: <span className="text-[#1C1917] font-semibold">{offer.buyerName}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-left sm:text-right">
-                      <div className="text-xs text-[#78716C]">Offer Amount</div>
-                      <div className="text-xl font-bold text-[#1C1917] font-mono">
-                        ₹{offer.offerAmount.toLocaleString()}
-                      </div>
-                      <div className="text-[10px] text-[#78716C] font-mono">
-                        List Price: ₹{offer.originalListingPrice.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-
-                  {offer.message && (
-                    <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD5] text-xs text-[#57534E]">
-                      <span className="text-[#78716C] font-semibold">Message: </span>
-                      "{offer.message}"
-                    </div>
-                  )}
-
-                  {/* Status / Actions */}
-                  <div className="pt-3 border-t border-[#E5DFD5] flex items-center justify-between">
-                    <div className="text-xs font-mono text-[#78716C]">
-                      Status: <span className="uppercase text-[#967139] font-bold">{offer.status}</span>
-                    </div>
-
-                    {offer.status === 'pending' && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => respondToOffer(offer.id, 'accepted')}
-                          className="bg-[#3D5A45] hover:bg-[#324b39] text-[#FAF8F5] font-bold px-3.5 py-1.5 rounded-xl text-xs transition-colors shadow-2xs"
-                        >
-                          Accept Offer
-                        </button>
-
-                        <button
-                          onClick={() => respondToOffer(offer.id, 'declined')}
-                          className="bg-[#EDE8E0] hover:bg-[#E2DCD2] text-[#57534E] font-semibold px-3 py-1.5 rounded-xl text-xs transition-colors"
-                        >
-                          Decline
-                        </button>
-                      </div>
-                    )}
-                  </div>
                 </div>
               ))}
             </div>

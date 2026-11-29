@@ -6,7 +6,6 @@ import {
   CollectionWatch,
   SellerReview,
   OrderTransaction,
-  WatchOffer,
   FilterOptions,
   ActiveTab,
   UserRole,
@@ -241,11 +240,6 @@ interface MarketplaceContextType {
   createOrder: (listingId: string, shippingAddress: string, paymentMethod: string) => OrderTransaction;
   updateOrderStatus: (orderId: string, status: OrderTransaction['status']) => void;
   
-  // Offers
-  offers: WatchOffer[];
-  createOffer: (listingId: string, offerAmount: number, message: string) => WatchOffer;
-  respondToOffer: (offerId: string, action: 'accepted' | 'declined' | 'countered', counterAmount?: number) => void;
-  
   // Service Center (Watch Repair Service)
   serviceRequests: ServiceRequest[];
   createServiceRequest: (data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>) => Promise<ServiceRequest>;
@@ -287,11 +281,6 @@ interface MarketplaceContextType {
   setIsCheckoutOpen: (open: boolean) => void;
   checkoutWatch: WatchListing | null;
   setCheckoutWatch: (watch: WatchListing | null) => void;
-  
-  isOfferOpen: boolean;
-  setIsOfferOpen: (open: boolean) => void;
-  offerWatch: WatchListing | null;
-  setOfferWatch: (watch: WatchListing | null) => void;
   
   isReviewOpen: boolean;
   setIsReviewOpen: (open: boolean) => void;
@@ -665,11 +654,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [offers, setOffers] = useState<WatchOffer[]>(() => {
-    const saved = localStorage.getItem('chronos_offers');
-    return saved ? JSON.parse(saved) : [];
-  });
-
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>(() => {
     const saved = localStorage.getItem('chronos_service_requests');
     if (saved) {
@@ -697,8 +681,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [editingCollectionWatch, setEditingCollectionWatch] = useState<CollectionWatch | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [checkoutWatch, setCheckoutWatch] = useState<WatchListing | null>(null);
-  const [isOfferOpen, setIsOfferOpen] = useState<boolean>(false);
-  const [offerWatch, setOfferWatch] = useState<WatchListing | null>(null);
   const [isReviewOpen, setIsReviewOpen] = useState<boolean>(false);
   const [reviewTarget, setReviewTarget] = useState<{
     sellerId: string;
@@ -880,10 +862,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [orders]);
 
   useEffect(() => {
-    localStorage.setItem('chronos_offers', JSON.stringify(offers));
-  }, [offers]);
-
-  useEffect(() => {
     try {
       localStorage.setItem('chronos_service_requests', JSON.stringify(serviceRequests));
     } catch (e) {
@@ -924,7 +902,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         profilesRes,
         reviewsRes,
         ordersRes,
-        offersRes,
         serviceRequestsRes,
         sellerRequestsRes
       ] = await Promise.allSettled([
@@ -934,7 +911,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         sellerHubApi.getProfiles(),
         sellerHubApi.getReviews(),
         customerOrdersApi.getOrders(),
-        customerOrdersApi.getBuyerOffers(),
         serviceCenterApi.getServiceRequests(currentUserId, currentUser?.role),
         userManagementApi.getSellerOnboardingRequests()
       ]);
@@ -1020,14 +996,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           localStorage.setItem('chronos_orders', JSON.stringify(ordersRes.value));
         } catch (e) {
           console.warn('Could not cache orders in localStorage', e);
-        }
-      }
-      if (offersRes.status === 'fulfilled' && Array.isArray(offersRes.value)) {
-        setOffers(offersRes.value);
-        try {
-          localStorage.setItem('chronos_offers', JSON.stringify(offersRes.value));
-        } catch (e) {
-          console.warn('Could not cache offers in localStorage', e);
         }
       }
       return true;
@@ -2915,72 +2883,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  // Offers
-  const createOffer = (listingId: string, offerAmount: number, message: string): WatchOffer => {
-    const watch = listings.find((l) => String(l.id) === String(listingId));
-    if (!watch) throw new Error('Listing not found');
-
-    const newOffer: WatchOffer = {
-      id: 'off-' + Date.now(),
-      listingId: watch.id,
-      watchModel: watch.model,
-      watchBrand: watch.brand,
-      watchImage: watch.images[0],
-      buyerId: currentUser.id,
-      buyerName: currentUser.name,
-      sellerId: watch.sellerId,
-      offerAmount,
-      originalListingPrice: watch.price,
-      message,
-      status: 'pending',
-      createdAt: new Date().toISOString()
-    };
-
-    setOffers((prev) => [newOffer, ...prev]);
-    showToast('Offer Submitted', `Your offer of ₹${offerAmount.toLocaleString()} has been sent to ${watch.sellerName}!`, 'success');
-
-    if (isGatewayConnected) {
-      customerOrdersApi.createOffer({
-        listingId: watch.id,
-        buyerId: currentUser.id,
-        buyerName: currentUser.name,
-        sellerId: watch.sellerId,
-        watchModel: watch.model,
-        watchBrand: watch.brand,
-        watchImage: watch.images[0] || '',
-        offerAmount,
-        originalListingPrice: watch.price,
-        message
-      }).catch((err) => {
-        console.warn('Failed to send offer to CustomerOrders microservice', err);
-      });
-    }
-
-    return newOffer;
-  };
-
-  const respondToOffer = (offerId: string, action: 'accepted' | 'declined' | 'countered', counterAmount?: number) => {
-    setOffers((prev) =>
-      prev.map((off) => {
-        if (off.id === offerId) {
-          return {
-            ...off,
-            status: action,
-            counterAmount: action === 'countered' ? counterAmount : off.counterAmount
-          };
-        }
-        return off;
-      })
-    );
-    showToast('Offer Status Updated', `Offer ${action} successfully`, 'info');
-
-    if (isGatewayConnected) {
-      customerOrdersApi.respondToOffer(offerId, action, counterAmount).catch((err) => {
-        console.warn('Failed to respond to offer on CustomerOrders microservice', err);
-      });
-    }
-  };
-
   // Service Center (Watch Repair Service Workflow Engine)
   const createServiceRequest = async (
     data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>
@@ -3327,9 +3229,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         orders,
         createOrder,
         updateOrderStatus,
-        offers,
-        createOffer,
-        respondToOffer,
         serviceRequests,
         createServiceRequest,
         transitionServiceRequest,
@@ -3361,10 +3260,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setIsCheckoutOpen,
         checkoutWatch,
         setCheckoutWatch,
-        isOfferOpen,
-        setIsOfferOpen,
-        offerWatch,
-        setOfferWatch,
         isReviewOpen,
         setIsReviewOpen,
         reviewTarget,

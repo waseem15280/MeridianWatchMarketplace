@@ -408,23 +408,6 @@ export interface OrderTransaction {
   hasReviewed: boolean;
 }
 
-export interface WatchOffer {
-  id: string | number;
-  listingId: string | number;
-  watchModel: string;
-  watchBrand: string;
-  watchImage: string;
-  buyerId: string;
-  buyerName: string;
-  sellerId: string;
-  offerAmount: number;
-  originalListingPrice: number;
-  message: string;
-  status: 'pending' | 'accepted' | 'declined' | 'countered';
-  counterAmount?: number;
-  createdAt: string;
-}
-
 export interface FilterOptions {
   searchQuery: string;
   brand: string[];

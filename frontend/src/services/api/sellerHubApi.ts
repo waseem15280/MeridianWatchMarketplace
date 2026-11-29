@@ -1,5 +1,5 @@
 import { request } from './client';
-import { UserAccount, SellerReview, WatchOffer } from '../../types';
+import { UserAccount, SellerReview } from '../../types';
 
 export const sellerHubApi = {
   // GET /api/seller-hub/profiles
@@ -39,20 +39,6 @@ export const sellerHubApi = {
     return request<SellerReview>(`/api/seller-hub/reviews/${encodeURIComponent(reviewId)}/reply`, {
       method: 'POST',
       body: JSON.stringify({ sellerReply })
-    });
-  },
-
-  // GET /api/seller-hub/offers?sellerId={sellerId}
-  getSellerOffers: async (sellerId?: string): Promise<WatchOffer[]> => {
-    const endpoint = sellerId ? `/api/seller-hub/offers?sellerId=${encodeURIComponent(sellerId)}` : '/api/seller-hub/offers';
-    return request<WatchOffer[]>(endpoint);
-  },
-
-  // PATCH /api/seller-hub/offers/{offerId}/respond
-  respondToOffer: async (offerId: string | number, status: string, counterAmount?: number): Promise<WatchOffer> => {
-    return request<WatchOffer>(`/api/seller-hub/offers/${encodeURIComponent(offerId)}/respond`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, counterAmount })
     });
   }
 };

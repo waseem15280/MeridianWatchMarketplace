@@ -17,8 +17,6 @@ public class SellerHubDbContext : DbContext, ISellerHubDbContext
 
     public DbSet<SellerReview> SellerReviews => Set<SellerReview>();
 
-    public DbSet<SellerOfferNegotiation> SellerOffers => Set<SellerOfferNegotiation>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -43,38 +43,3 @@ public record UpdateOrderStatusRequest(
     string Status,
     string? TrackingNumber
 );
-
-public record BuyerOfferDto(
-    int Id,
-    int ListingId,
-    string BuyerId,
-    string BuyerName,
-    string SellerId,
-    string WatchModel,
-    string WatchBrand,
-    string WatchImage,
-    decimal OfferAmount,
-    decimal OriginalListingPrice,
-    decimal? CounterAmount,
-    string Message,
-    string Status,
-    DateTimeOffset CreatedAt
-);
-
-public record CreateBuyerOfferRequest(
-    int ListingId,
-    string? BuyerId,
-    string? BuyerName,
-    string SellerId,
-    string WatchModel,
-    string WatchBrand,
-    string WatchImage,
-    decimal OfferAmount,
-    decimal OriginalListingPrice,
-    string Message
-);
-
-public record RespondBuyerOfferRequest(
-    string Status,
-    decimal? CounterAmount
-);

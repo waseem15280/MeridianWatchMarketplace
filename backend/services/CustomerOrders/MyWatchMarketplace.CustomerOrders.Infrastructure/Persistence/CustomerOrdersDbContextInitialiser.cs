@@ -28,6 +28,10 @@ public class CustomerOrdersDbContextInitialiser
                 {
                     await _context.Database.MigrateAsync();
                 }
+
+                await _context.Database.ExecuteSqlRawAsync(
+                    @"DROP TABLE IF EXISTS ""BuyerOffers"";"
+                );
             }
 
             await SeedAsync();

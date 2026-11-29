@@ -37,8 +37,6 @@ export const WatchDetailModal: React.FC = () => {
     getSellerById,
     setCheckoutWatch,
     setIsCheckoutOpen,
-    setOfferWatch,
-    setIsOfferOpen,
     compareList,
     toggleCompare,
     showToast,
@@ -69,11 +67,6 @@ export const WatchDetailModal: React.FC = () => {
   const handleBuyNow = () => {
     setCheckoutWatch(selectedWatch);
     setIsCheckoutOpen(true);
-  };
-
-  const handleMakeOffer = () => {
-    setOfferWatch(selectedWatch);
-    setIsOfferOpen(true);
   };
 
   return (
@@ -292,15 +285,6 @@ export const WatchDetailModal: React.FC = () => {
                           <span>Chat with seller</span>
                         </button>
                       )}
-
-                      <button
-                        id="detail-make-offer-btn"
-                        onClick={handleMakeOffer}
-                        className="w-full bg-[#FFFFFF] hover:bg-[#EDE8E0] text-[#1C1917] font-semibold py-3 px-4 rounded-xl text-sm border border-[#D8D0C5] transition-all flex items-center justify-center gap-2 shadow-2xs"
-                      >
-                        <MessageSquare className="w-4 h-4 text-[#967139]" />
-                        <span>Make an Offer</span>
-                      </button>
                     </div>
                   </div>
                 )}

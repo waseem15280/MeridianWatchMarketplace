@@ -206,47 +206,7 @@ sellerApi.MapPost("/reviews/{reviewId:int}/reply", async (int reviewId, ReviewRe
     return Results.Ok(review);
 });
 
-// 7. GET /api/seller-hub/offers?sellerId={sellerId}
-sellerApi.MapGet("/offers", async (string? sellerId, SellerHubDbContext db) =>
-{
-    var sId = sellerId ?? "1";
-    var offers = await db.SellerOffers.AsNoTracking()
-        .Where(o => o.SellerId == sId)
-        .OrderByDescending(o => o.CreatedAt)
-        .Select(o => new SellerOfferNegotiationDto(
-            o.Id,
-            o.SellerId,
-            o.ListingId,
-            o.BuyerId,
-            o.BuyerName,
-            o.WatchModel,
-            o.WatchBrand,
-            o.WatchImage,
-            o.OfferAmount,
-            o.OriginalListingPrice,
-            o.CounterAmount,
-            o.Message,
-            o.Status,
-            o.CreatedAt
-        )).ToListAsync();
-
-    return Results.Ok(offers);
-});
-
-// 8. PATCH /api/seller-hub/offers/{offerId:int}/respond
-sellerApi.MapPatch("/offers/{offerId:int}/respond", async (int offerId, RespondOfferRequest request, SellerHubDbContext db) =>
-{
-    var offer = await db.SellerOffers.FirstOrDefaultAsync(o => o.Id == offerId);
-    if (offer is null) return Results.NotFound();
-
-    offer.Status = request.Status;
-    if (request.CounterAmount.HasValue) offer.CounterAmount = request.CounterAmount.Value;
-
-    await db.SaveChangesAsync();
-    return Results.Ok(offer);
-});
-
-// 9. POST /api/seller-hub/sales-count (INTER-SERVICE: Called by CustomerOrders when order is completed)
+// 7. POST /api/seller-hub/sales-count (INTER-SERVICE: Called by CustomerOrders when order is completed)
 sellerApi.MapPost("/sales-count", async (SellerSaleNotificationRequest request, SellerHubDbContext db) =>
 {
     if (int.TryParse(request.SellerId, out var sIntId))
@@ -258,39 +218,6 @@ sellerApi.MapPost("/sales-count", async (SellerSaleNotificationRequest request, 
             await db.SaveChangesAsync();
         }
     }
-    return Results.Ok(new { success = true });
-});
-
-// 10. POST /api/seller-hub/offers/sync (INTER-SERVICE: Called by CustomerOrders when buyer creates offer)
-sellerApi.MapPost("/offers/sync", async (SyncOfferToSellerRequest request, SellerHubDbContext db) =>
-{
-    var existing = await db.SellerOffers.FirstOrDefaultAsync(o => o.Id == request.OfferId);
-    if (existing is null)
-    {
-        var negotiation = new SellerOfferNegotiation
-        {
-            Id = request.OfferId,
-            SellerId = request.SellerId,
-            ListingId = request.ListingId,
-            BuyerId = request.BuyerId,
-            BuyerName = request.BuyerName,
-            OfferAmount = request.OfferAmount,
-            OriginalListingPrice = request.OriginalListingPrice,
-            Message = request.Message,
-            Status = request.Status,
-            WatchModel = request.WatchModel,
-            WatchBrand = request.WatchBrand,
-            WatchImage = request.WatchImage,
-            CreatedAt = DateTimeOffset.UtcNow
-        };
-        db.SellerOffers.Add(negotiation);
-    }
-    else
-    {
-        existing.Status = request.Status;
-    }
-
-    await db.SaveChangesAsync();
     return Results.Ok(new { success = true });
 });
 

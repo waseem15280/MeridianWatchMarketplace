@@ -7,8 +7,6 @@ public interface ICustomerOrdersDbContext
 {
     DbSet<CustomerOrder> CustomerOrders { get; }
 
-    DbSet<BuyerOffer> BuyerOffers { get; }
-
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

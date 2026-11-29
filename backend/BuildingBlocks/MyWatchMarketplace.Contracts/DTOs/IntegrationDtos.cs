@@ -26,20 +26,3 @@ public record CreateListingFromVaultRequest(
 public record CreateListingResponse(int Id, string Status);
 
 public record SellerSaleNotificationRequest(string SellerId, decimal Amount);
-
-public record SyncOfferToSellerRequest(
-    int OfferId,
-    int ListingId,
-    string BuyerId,
-    string BuyerName,
-    string SellerId,
-    decimal OfferAmount,
-    decimal OriginalListingPrice,
-    string Message,
-    string Status,
-    string WatchModel,
-    string WatchBrand,
-    string WatchImage
-);
-
-public record RespondOfferRequest(string Status, decimal? CounterAmount);

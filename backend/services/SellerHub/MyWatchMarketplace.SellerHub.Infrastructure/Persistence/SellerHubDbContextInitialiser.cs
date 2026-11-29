@@ -30,7 +30,8 @@ public class SellerHubDbContextInitialiser
                 }
 
                 await _context.Database.ExecuteSqlRawAsync(
-                    @"ALTER TABLE ""SellerProfiles"" ADD COLUMN IF NOT EXISTS ""IsKycDone"" boolean NOT NULL DEFAULT false;"
+                    @"ALTER TABLE ""SellerProfiles"" ADD COLUMN IF NOT EXISTS ""IsKycDone"" boolean NOT NULL DEFAULT false;
+                      DROP TABLE IF EXISTS ""SellerOfferNegotiations"";"
                 );
             }
 

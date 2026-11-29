@@ -15,8 +15,6 @@ public class CustomerOrdersDbContext : DbContext, ICustomerOrdersDbContext
 
     public DbSet<CustomerOrder> CustomerOrders => Set<CustomerOrder>();
 
-    public DbSet<BuyerOffer> BuyerOffers => Set<BuyerOffer>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
