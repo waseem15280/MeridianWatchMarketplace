@@ -6,7 +6,6 @@ import {
   Store,
   Box,
   ShoppingBag,
-  Search,
   SlidersHorizontal,
   ChevronDown,
   User,
@@ -58,8 +57,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
     wishlist,
     serviceRequests,
     compareList,
-    filters,
-    setFilters,
     isGatewayConnected,
     isSyncing,
     refreshData,
@@ -147,8 +144,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isAdminDropdownOpen, isMobileAdminDropdownOpen]);
-
-  const [searchInput, setSearchInput] = useState(filters.searchQuery);
 
   // Persona Creation Modal State
   const [isAddAccountModalOpen, setIsAddAccountModalOpen] = useState(false);
@@ -471,14 +466,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
     }
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFilters((prev) => ({ ...prev, searchQuery: searchInput }));
-    if (isTabEnabled('explore') && activeTab !== 'explore') {
-      setActiveTab('explore');
-    }
-  };
-
   const handleProbeGateway = async () => {
     if (isSyncing) return;
     try {
@@ -754,45 +741,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
               </nav>
             )}
           </div>
-
-          {/* Search Bar */}
-          {isFeatureEnabled('marketplace') && (
-            <form
-              onSubmit={handleSearchSubmit}
-              className="hidden md:flex flex-1 max-w-md relative items-center"
-            >
-              <div className="relative w-full">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#78716C] pointer-events-none" />
-                <input
-                  id="global-search-input"
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search HMT, Seiko, Titan, Ricoh..."
-                  className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl pl-9 pr-20 py-2 text-xs text-[#1C1917] placeholder:text-[#8C7D70] focus:outline-none focus:border-[#967139] focus:ring-1 focus:ring-[#967139]/30 transition-all shadow-2xs"
-                />
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchInput('');
-                      setFilters((prev) => ({ ...prev, searchQuery: '' }));
-                    }}
-                    className="absolute right-14 top-1/2 -translate-y-1/2 text-[11px] text-[#78716C] hover:text-[#1C1917]"
-                  >
-                    Clear
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  id="global-search-btn"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors shadow-xs"
-                >
-                  Search
-                </button>
-              </div>
-            </form>
-          )}
 
           {/* Right Action Icons & Account Switcher */}
           <div className="flex items-center gap-2.5">

@@ -168,9 +168,9 @@ export const ExploreView: React.FC = () => {
 
         {/* Right Content Area: Controls Bar + Cards Grid */}
         <div className="flex-1 min-w-0 space-y-6">
-          {/* Controls Bar: Sort, Search Tag, Listing Count */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD5] shadow-2xs">
-            <div className="flex items-center gap-3">
+          {/* Controls Bar: Count, Search, Sort */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD5] shadow-2xs">
+            <div className="flex items-center gap-3 flex-wrap">
               <span className="text-xs font-semibold text-[#57534E] font-mono">
                 Showing <strong className="text-[#1C1917] font-bold">{filteredListings.length}</strong> timepieces
               </span>
@@ -206,23 +206,50 @@ export const ExploreView: React.FC = () => {
               )}
             </div>
 
-            {/* Sort Selector */}
-            <div className="flex items-center gap-2 shrink-0">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#78716C]" />
-              <label className="text-xs text-[#78716C] font-semibold">Sort By:</label>
-              <select
-                id="sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-[#FAF8F5] border border-[#D8D0C5] text-[#1C1917] text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#967139]"
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 lg:justify-end">
+              {/* Search Box */}
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="relative flex-1 sm:max-w-xs"
               >
-                <option value="newest">Recently Listed (Newest)</option>
-                <option value="featured">Featured & Verified</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="year-desc">Year: Modern to Vintage</option>
-                <option value="rating">Top Seller Rating</option>
-              </select>
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#78716C] pointer-events-none" />
+                <input
+                  id="global-search-input"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search ..."
+                  className="w-full bg-[#FAF8F5] border border-[#D8D0C5] rounded-xl pl-8 pr-14 py-1.5 text-xs text-[#1C1917] placeholder:text-[#8C7D70] focus:outline-none focus:border-[#967139] focus:ring-1 focus:ring-[#967139]/30 transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#78716C] hover:text-[#1C1917] font-medium"
+                  >
+                    Clear
+                  </button>
+                )}
+              </form>
+
+              {/* Sort Selector */}
+              <div className="flex items-center gap-2 shrink-0">
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#78716C]" />
+                <label className="text-xs text-[#78716C] font-semibold">Sort By:</label>
+                <select
+                  id="sort-select"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="bg-[#FAF8F5] border border-[#D8D0C5] text-[#1C1917] text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#967139]"
+                >
+                  <option value="newest">Recently Listed (Newest)</option>
+                  <option value="featured">Featured & Verified</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="year-desc">Year: Modern to Vintage</option>
+                  <option value="rating">Top Seller Rating</option>
+                </select>
+              </div>
             </div>
           </div>
 
