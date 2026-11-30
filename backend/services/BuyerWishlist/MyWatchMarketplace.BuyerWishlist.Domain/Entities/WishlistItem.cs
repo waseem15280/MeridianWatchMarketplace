@@ -20,4 +20,6 @@ public class WishlistItem : BaseAuditableEntity<int>
     public PriorityLevel Priority { get; set; } = PriorityLevel.Medium;
 
     public DateTimeOffset AddedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public bool HasAvailabilityNotification { get; set; } = false;
 }

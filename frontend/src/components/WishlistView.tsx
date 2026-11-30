@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Heart, Trash2, ArrowRight, ShieldCheck, ShoppingBag, Eye, Layers } from 'lucide-react';
 import { WatchCard } from './WatchCard';
 
 export const WishlistView: React.FC = () => {
-  const { wishlist, listings, clearWishlist, setActiveTab, setSelectedWatch, isFeatureEnabled } = useMarketplace();
+  const {
+    wishlist,
+    listings,
+    clearWishlist,
+    setActiveTab,
+    setSelectedWatch,
+    isFeatureEnabled,
+    wishlistAvailableIds,
+    highlightedWishlistIds,
+    acknowledgeWishlistNotifications
+  } = useMarketplace();
+
+  useEffect(() => {
+    if (wishlistAvailableIds.length > 0) {
+      acknowledgeWishlistNotifications();
+    }
+  }, [wishlistAvailableIds.length]);
 
   const wishlistedWatches = listings.filter((l) => wishlist.includes(l.id));
   const totalWishlistValue = wishlistedWatches.reduce((sum, w) => sum + w.price, 0);
@@ -72,7 +88,11 @@ export const WishlistView: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {wishlistedWatches.map((watch) => (
-            <WatchCard key={watch.id} watch={watch} />
+            <WatchCard
+              key={watch.id}
+              watch={watch}
+              isHighlighted={highlightedWishlistIds.includes(watch.id) && watch.status === 'available'}
+            />
           ))}
         </div>
       )}

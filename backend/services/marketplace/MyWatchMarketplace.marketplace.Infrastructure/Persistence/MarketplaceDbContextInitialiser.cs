@@ -32,7 +32,8 @@ public class MarketplaceDbContextInitialiser
                 await _context.Database.ExecuteSqlRawAsync(
                     @"ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerKycDone"" boolean NOT NULL DEFAULT false;
                       ALTER TABLE ""WatchListings"" ADD COLUMN IF NOT EXISTS ""SellerPhone"" character varying(50) NULL;
-                      ALTER TABLE ""WatchListings"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN (""SellerId""::text) ~ '^[0-9]+$' THEN (""SellerId""::text)::integer ELSE 16 END);"
+                      ALTER TABLE ""WatchListings"" ALTER COLUMN ""SellerId"" TYPE integer USING (CASE WHEN (""SellerId""::text) ~ '^[0-9]+$' THEN (""SellerId""::text)::integer ELSE 16 END);
+                      UPDATE ""WatchListings"" SET ""Status"" = 'available' WHERE ""Status"" = 'active';"
                 );
             }
 
@@ -92,7 +93,7 @@ public class MarketplaceDbContextInitialiser
                 Description = "Iconic Rolex Daytona reference 116500LN with striking white dial and black Cerachrom bezel. Full set including green presentation box, warranty card dated November 2023, manuals, and both hangtags. Unpolished, razor-sharp bevels.",
                 ProvenanceNotes = "Purchased directly from Bucherer Geneva AD. One private owner since new.",
                 AuthenticityVerified = true,
-                Status = "active",
+                Status = "available",
                 CreatedAt = DateTimeOffset.Parse("2026-08-20T10:00:00Z"),
                 ViewsCount = 1420,
                 WishlistCount = 114,
@@ -134,7 +135,7 @@ public class MarketplaceDbContextInitialiser
                 Description = "The Holy Grail of luxury steel sports timepieces. Reference 5711/1A-010 in stainless steel with signature blue gradated horizontally embossed dial. Complete with piano-lacquer wooden box, leather folio, Certificate of Origin, and instruction booklets.",
                 ProvenanceNotes = "Acquired from a private collector in Minato-ku, Tokyo. Kept in a vault since initial purchase.",
                 AuthenticityVerified = true,
-                Status = "active",
+                Status = "available",
                 CreatedAt = DateTimeOffset.Parse("2026-08-25T14:30:00Z"),
                 ViewsCount = 3890,
                 WishlistCount = 286,
@@ -176,7 +177,7 @@ public class MarketplaceDbContextInitialiser
                 Description = "50th Anniversary edition 'Jumbo' Extra-Thin reference 16202ST featuring the commemorative '50-years' oscillating weight visible through the sapphire caseback. Fitted with the classic Petite Tapisserie dial.",
                 ProvenanceNotes = "Delivered new by AP House London in July 2022. Single collector provenance.",
                 AuthenticityVerified = true,
-                Status = "active",
+                Status = "available",
                 CreatedAt = DateTimeOffset.Parse("2026-08-28T09:15:00Z"),
                 ViewsCount = 2110,
                 WishlistCount = 145,

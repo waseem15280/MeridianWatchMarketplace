@@ -19,7 +19,9 @@ import {
   Truck,
   MessageSquare,
   MessageCircle,
-  Lock
+  Lock,
+  Bell,
+  Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -265,27 +267,82 @@ export const WatchDetailModal: React.FC = () => {
                 {/* Main Action CTAs */}
                 {isFeatureEnabled('ordersAndOffers') && (
                   <div className="space-y-2.5">
-                    <div className="grid grid-cols-2 gap-3">
-                      {isSellerKycDone ? (
-                        <button
-                          id="detail-buy-now-btn"
-                          onClick={handleBuyNow}
-                          className="w-full bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] font-bold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2"
-                        >
-                          <Lock className="w-4 h-4 text-[#C5A880]" />
-                          <span>Buy</span>
-                        </button>
-                      ) : (
-                        <button
-                          id="detail-chat-seller-btn"
-                          onClick={() => openSellerChat(selectedWatch)}
-                          className="w-full bg-[#967139] hover:bg-[#7D5D2E] text-[#FAF8F5] font-bold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2"
-                        >
-                          <MessageCircle className="w-4 h-4 text-[#FAF8F5]" />
-                          <span>Chat with seller</span>
-                        </button>
-                      )}
-                    </div>
+                    {(() => {
+                      const isAvailable = selectedWatch.status === 'available';
+                      const statusLabel = selectedWatch.status === 'coming_soon' ? 'Coming Soon' : 'Sold';
+                      const handleNotifyMe = () => {
+                        if (!isLoggedIn) {
+                          promptLogin('Please log in to add this watch to your wishlist and get notified when it is available.', selectedWatch.id);
+                          return;
+                        }
+                        if (!isWishlisted) {
+                          toggleWishlist(selectedWatch.id);
+                          showToast('Notify Me Enabled', `${selectedWatch.brand} ${selectedWatch.model} added to your wishlist. We will notify you when it becomes available.`, 'success');
+                        } else {
+                          showToast('Already Subscribed', 'This watch is already in your wishlist for availability alerts.', 'info');
+                        }
+                      };
+
+                      return (
+                        <div className="grid grid-cols-2 gap-3">
+                          {isSellerKycDone ? (
+                            <button
+                              id="detail-buy-now-btn"
+                              disabled={!isAvailable}
+                              onClick={handleBuyNow}
+                              title={!isAvailable ? `Unavailable (${statusLabel})` : undefined}
+                              className={`w-full font-bold py-3 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 ${
+                                isAvailable
+                                  ? 'bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] shadow-md'
+                                  : 'bg-[#E5DFD5] text-[#8C7D70] cursor-not-allowed opacity-70'
+                              }`}
+                            >
+                              <Lock className={`w-4 h-4 ${isAvailable ? 'text-[#C5A880]' : 'text-[#8C7D70]'}`} />
+                              <span>{isAvailable ? 'Buy' : statusLabel}</span>
+                            </button>
+                          ) : (
+                            <button
+                              id="detail-chat-seller-btn"
+                              disabled={!isAvailable}
+                              onClick={() => openSellerChat(selectedWatch)}
+                              title={!isAvailable ? `Chat disabled (${statusLabel})` : undefined}
+                              className={`w-full font-bold py-3 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 ${
+                                isAvailable
+                                  ? 'bg-[#967139] hover:bg-[#7D5D2E] text-[#FAF8F5] shadow-md'
+                                  : 'bg-[#E5DFD5] text-[#8C7D70] cursor-not-allowed opacity-70'
+                              }`}
+                            >
+                              <MessageCircle className={`w-4 h-4 ${isAvailable ? 'text-[#FAF8F5]' : 'text-[#8C7D70]'}`} />
+                              <span>Chat with seller</span>
+                            </button>
+                          )}
+
+                          {!isAvailable && (
+                            <button
+                              id="detail-notify-me-btn"
+                              onClick={handleNotifyMe}
+                              className={`w-full font-bold py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 ${
+                                isWishlisted
+                                  ? 'bg-[#3D5A45] text-[#FAF8F5]'
+                                  : 'bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5]'
+                              }`}
+                            >
+                              {isWishlisted ? (
+                                <>
+                                  <Check className="w-4 h-4 text-[#A7D7B5]" />
+                                  <span>Notifying</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Bell className="w-4 h-4 text-[#C5A880]" />
+                                  <span>Notify Me</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 

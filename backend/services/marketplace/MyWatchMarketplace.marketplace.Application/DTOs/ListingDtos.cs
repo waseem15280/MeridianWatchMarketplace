@@ -76,7 +76,8 @@ public record CreateWatchListingRequest(
     bool? IsFeatured,
     int? FromPersonalCollectionId,
     bool? SellerKycDone = null,
-    string? SellerPhone = null
+    string? SellerPhone = null,
+    string? Status = null
 );
 
 public record UpdateWatchListingRequest(

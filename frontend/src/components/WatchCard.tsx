@@ -18,9 +18,10 @@ import { motion } from 'motion/react';
 interface WatchCardProps {
   watch: WatchListing;
   onSelect?: (watch: WatchListing) => void;
+  isHighlighted?: boolean;
 }
 
-export const WatchCard: React.FC<WatchCardProps> = ({ watch, onSelect }) => {
+export const WatchCard: React.FC<WatchCardProps> = ({ watch, onSelect, isHighlighted = false }) => {
   const {
     isInWishlist,
     toggleWishlist,
@@ -63,7 +64,11 @@ export const WatchCard: React.FC<WatchCardProps> = ({ watch, onSelect }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       onClick={handleCardClick}
-      className="group relative bg-[#FFFFFF] rounded-2xl border border-[#E5DFD5] hover:border-[#C5A880] transition-all duration-300 flex flex-col overflow-hidden shadow-xs hover:shadow-lg cursor-pointer"
+      className={`group relative bg-[#FFFFFF] rounded-2xl transition-all duration-300 flex flex-col overflow-hidden cursor-pointer ${
+        isHighlighted
+          ? 'border-2 border-[#3D5A45] ring-2 ring-[#3D5A45]/25 shadow-lg'
+          : 'border border-[#E5DFD5] hover:border-[#C5A880] shadow-xs hover:shadow-lg'
+      }`}
     >
       {/* Top Image Container */}
       <div className="relative aspect-[4/3] bg-[#EDE8E0] overflow-hidden flex items-center justify-center">
@@ -80,6 +85,22 @@ export const WatchCard: React.FC<WatchCardProps> = ({ watch, onSelect }) => {
 
         {/* Condition & Authenticity Tag */}
         <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">
+          {isHighlighted && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-[#3D5A45] text-[#FAF8F5] border border-[#A7D7B5]/40 shadow-sm">
+              <Sparkles className="w-3 h-3 text-[#C5A880]" />
+              Now Available!
+            </span>
+          )}
+          {watch.status === 'coming_soon' && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-[#C5A880] text-[#1C1917] shadow-sm">
+              Coming Soon
+            </span>
+          )}
+          {watch.status === 'sold' && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-[#57534E] text-[#FAF8F5] shadow-sm">
+              Sold
+            </span>
+          )}
           {watch.condition && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tracking-wide uppercase bg-[#1C1917]/85 text-[#FAF8F5] border border-[#3D3A36] backdrop-blur-md">
               {watch.condition}

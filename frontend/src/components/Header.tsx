@@ -55,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
     activeTab,
     setActiveTab,
     wishlist,
+    wishlistAvailableIds,
     serviceRequests,
     compareList,
     isGatewayConnected,
@@ -493,7 +494,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
     { id: 'explore', label: 'Marketplace', icon: Watch },
     { id: 'service-center', label: 'Service Center', icon: Wrench, count: activeServiceRequestsCount > 0 ? activeServiceRequestsCount : undefined },
     { id: 'collection', label: 'My Watch Vault', icon: Box },
-    { id: 'wishlist', label: 'Wishlist', icon: Heart, count: isLoggedIn ? wishlist.length : 0 },
+    { id: 'wishlist', label: 'Wishlist', icon: Heart, count: isLoggedIn && wishlistAvailableIds.length > 0 ? wishlistAvailableIds.length : undefined },
     { id: 'seller-hub', label: 'Seller Hub', icon: Store },
     { id: 'orders', label: 'Orders & Offers', icon: ShoppingBag }
   ];

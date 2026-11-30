@@ -11,6 +11,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+builder.Services.AddHttpClient<MyWatchMarketplace.Contracts.Clients.IBuyerWishlistClient, MyWatchMarketplace.Contracts.Clients.BuyerWishlistClient>(client =>
+{
+    var url = builder.Configuration["Services:BuyerWishlistUrl"] ?? "http://localhost:5103";
+    client.BaseAddress = new Uri(url);
+});
+
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString;
@@ -58,6 +64,18 @@ using (var scope = app.Services.CreateScope())
 
 app.UseHttpsRedirection();
 var listingsApi = app.MapGroup("/api/marketplace/listings");
+
+static string NormalizeListingStatus(string? status)
+{
+    var s = (status ?? string.Empty).Trim().ToLowerInvariant();
+    return s switch
+    {
+        "" or "active" or "available" => "available",
+        "coming_soon" or "coming soon" => "coming_soon",
+        "sold" => "sold",
+        _ => s
+    };
+}
 
 app.MapGet("/api/marketplace/health", () => Results.Ok(new { status = "Healthy", service = "Marketplace" }))
    .WithName("MarketplaceHealth");
@@ -355,7 +373,7 @@ listingsApi.MapPost("/", async (CreateWatchListingRequest request, MarketplaceDb
             Description = !string.IsNullOrWhiteSpace(request.Description) ? request.Description : string.Empty,
             ProvenanceNotes = request.ProvenanceNotes,
             AuthenticityVerified = request.AuthenticityVerified ?? true,
-            Status = "active",
+            Status = NormalizeListingStatus(request.Status),
             CreatedAt = DateTimeOffset.UtcNow,
             ViewsCount = 1,
             WishlistCount = 0,
@@ -423,10 +441,12 @@ listingsApi.MapPost("/", async (CreateWatchListingRequest request, MarketplaceDb
 });
 
 // 4. PUT /api/marketplace/listings/{id:int} - Update listing
-listingsApi.MapPut("/{id:int}", async (int id, UpdateWatchListingRequest request, MarketplaceDbContext db, [FromServices] ICloudinaryService cloudinaryService, ILogger<Program> logger, CancellationToken cancellationToken) =>
+listingsApi.MapPut("/{id:int}", async (int id, UpdateWatchListingRequest request, MarketplaceDbContext db, [FromServices] ICloudinaryService cloudinaryService, MyWatchMarketplace.Contracts.Clients.IBuyerWishlistClient buyerWishlistClient, ILogger<Program> logger, CancellationToken cancellationToken) =>
 {
     var listing = await db.WatchListings.FirstOrDefaultAsync(w => w.Id == id, cancellationToken);
     if (listing is null) return Results.NotFound(new { message = $"Listing {id} not found." });
+
+    var previousStatus = NormalizeListingStatus(listing.Status);
 
     if (!string.IsNullOrWhiteSpace(request.Brand)) listing.Brand = request.Brand;
     if (!string.IsNullOrWhiteSpace(request.Model)) listing.Model = request.Model;
@@ -469,10 +489,15 @@ listingsApi.MapPut("/{id:int}", async (int id, UpdateWatchListingRequest request
         }
         listing.Images = finalImages;
     }
-    if (!string.IsNullOrWhiteSpace(request.Status)) listing.Status = request.Status;
+    if (!string.IsNullOrWhiteSpace(request.Status)) listing.Status = NormalizeListingStatus(request.Status);
     if (request.IsFeatured.HasValue) listing.IsFeatured = request.IsFeatured.Value;
 
     await db.SaveChangesAsync(cancellationToken);
+
+    if (previousStatus != "available" && listing.Status == "available")
+    {
+        await buyerWishlistClient.NotifyListingAvailableAsync(listing.Id, cancellationToken);
+    }
 
     return Results.Ok(new WatchListingDto(
         listing.Id,
@@ -518,24 +543,35 @@ listingsApi.MapPut("/{id:int}", async (int id, UpdateWatchListingRequest request
 });
 
 // 5. DELETE /api/marketplace/listings/{id:int}
-listingsApi.MapDelete("/{id:int}", async (int id, MarketplaceDbContext db) =>
+listingsApi.MapDelete("/{id:int}", async (int id, MarketplaceDbContext db, MyWatchMarketplace.Contracts.Clients.IBuyerWishlistClient buyerWishlistClient) =>
 {
     var listing = await db.WatchListings.FirstOrDefaultAsync(w => w.Id == id);
     if (listing is null) return Results.NotFound(new { message = $"Listing {id} not found." });
 
     db.WatchListings.Remove(listing);
     await db.SaveChangesAsync();
+
+    // Cascade delete all wishlisted instances of this watch across all buyers
+    await buyerWishlistClient.DeleteByListingAsync(id);
+
     return Results.NoContent();
 });
 
 // 6. PATCH /api/marketplace/listings/{id:int}/status (Called by CustomerOrders / SellerHub)
-listingsApi.MapPatch("/{id:int}/status", async (int id, MyWatchMarketplace.Contracts.DTOs.UpdateListingStatusRequest request, MarketplaceDbContext db) =>
+listingsApi.MapPatch("/{id:int}/status", async (int id, MyWatchMarketplace.Contracts.DTOs.UpdateListingStatusRequest request, MarketplaceDbContext db, MyWatchMarketplace.Contracts.Clients.IBuyerWishlistClient buyerWishlistClient) =>
 {
     var listing = await db.WatchListings.FirstOrDefaultAsync(w => w.Id == id);
     if (listing is null) return Results.NotFound(new { message = $"Listing {id} not found." });
 
-    listing.Status = request.Status;
+    var previousStatus = NormalizeListingStatus(listing.Status);
+    listing.Status = NormalizeListingStatus(request.Status);
     await db.SaveChangesAsync();
+
+    if (previousStatus != "available" && listing.Status == "available")
+    {
+        await buyerWishlistClient.NotifyListingAvailableAsync(listing.Id);
+    }
+
     return Results.Ok(new { id = listing.Id, status = listing.Status });
 });
 

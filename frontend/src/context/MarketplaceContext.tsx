@@ -78,6 +78,13 @@ export const sanitizeAccount = (acc: UserAccount): UserAccount => {
   return acc;
 };
 
+export const normalizeListingStatus = (status?: string): WatchListing['status'] => {
+  const s = (status || '').trim().toLowerCase();
+  if (s === 'coming_soon' || s === 'coming soon') return 'coming_soon';
+  if (s === 'sold') return 'sold';
+  return 'available';
+};
+
 export const sanitizeListing = (listing: WatchListing): WatchListing => {
   const sellerReviewCount = Number(listing.sellerReviewCount) || 0;
   const sellerRating = sellerReviewCount === 0 ? 0 : (Number(listing.sellerRating) || 0);
@@ -104,7 +111,7 @@ export const sanitizeListing = (listing: WatchListing): WatchListing => {
     price: typeof listing.price === 'number' ? listing.price : (Number(listing.price) || 0),
     currency: listing.currency || 'INR',
     images,
-    status: listing.status || 'active',
+    status: normalizeListingStatus(listing.status),
     createdAt: listing.createdAt || new Date().toISOString()
   };
 };
@@ -224,6 +231,9 @@ interface MarketplaceContextType {
   
   // Wishlist
   wishlist: number[];
+  wishlistAvailableIds: number[];
+  highlightedWishlistIds: number[];
+  acknowledgeWishlistNotifications: () => void;
   toggleWishlist: (watchId: number) => void;
   isInWishlist: (watchId: number) => boolean;
   clearWishlist: () => void;
@@ -645,6 +655,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return [];
   });
 
+  const [wishlistAvailableIds, setWishlistAvailableIds] = useState<number[]>([]);
+  const [highlightedWishlistIds, setHighlightedWishlistIds] = useState<number[]>([]);
+
   const [reviews, setReviews] = useState<SellerReview[]>(() => {
     const saved = localStorage.getItem('chronos_reviews');
     return saved ? JSON.parse(saved) : [];
@@ -934,8 +947,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       }
       if (shouldFetchWishlist && wishlistRes.status === 'fulfilled' && Array.isArray(wishlistRes.value)) {
-        const ids = wishlistRes.value.map((item) => String(item.listingId));
+        const ids = wishlistRes.value.map((item) => Number(item.listingId));
+        const notifIds = wishlistRes.value
+          .filter((item) => Boolean(item.hasAvailabilityNotification))
+          .map((item) => Number(item.listingId));
         setWishlist(ids);
+        setWishlistAvailableIds(notifIds);
+        if (notifIds.length > 0) {
+          setHighlightedWishlistIds((prev) => Array.from(new Set([...prev, ...notifIds])));
+        }
         try {
           localStorage.setItem(`chronos_wishlist_${currentUserId}`, JSON.stringify(ids));
         } catch (e) {
@@ -943,6 +963,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         }
       } else if (!shouldFetchWishlist) {
         setWishlist([]);
+        setWishlistAvailableIds([]);
+        setHighlightedWishlistIds([]);
       }
 
       if (serviceRequestsRes.status === 'fulfilled' && Array.isArray(serviceRequestsRes.value) && serviceRequestsRes.value.length > 0) {
@@ -1266,7 +1288,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         .then((items) => {
           if (Array.isArray(items)) {
             const ids = items.map((item) => Number(item.listingId));
+            const notifIds = items
+              .filter((item) => Boolean(item.hasAvailabilityNotification))
+              .map((item) => Number(item.listingId));
             setWishlist(ids);
+            setWishlistAvailableIds(notifIds);
+            if (notifIds.length > 0) {
+              setHighlightedWishlistIds((prev) => Array.from(new Set([...prev, ...notifIds])));
+            }
             try {
               localStorage.setItem(scopedKey, JSON.stringify(ids));
             } catch (e) {
@@ -2388,7 +2417,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       sellerVerified: Boolean(currentUser.verifiedDealer),
       sellerLocation: currentUser.location || 'Global',
       currency: listingData.currency || 'INR',
-      status: 'active',
+      status: normalizeListingStatus(listingData.status),
       authenticityVerified: true,
       condition: listingData.condition || '',
       referenceNumber: listingData.referenceNumber || '',
@@ -2462,6 +2491,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const deleteListing = (id: number) => {
     setListings((prev) => prev.filter((item) => item.id !== id));
+    setWishlist((prev) => {
+      const updated = prev.filter((wid) => wid !== id);
+      if (currentUser?.id && currentUser.id > 0) {
+        try {
+          localStorage.setItem(`chronos_wishlist_${currentUser.id}`, JSON.stringify(updated));
+        } catch {}
+      }
+      return updated;
+    });
+    setWishlistAvailableIds((prev) => prev.filter((wid) => wid !== id));
+    setHighlightedWishlistIds((prev) => prev.filter((wid) => wid !== id));
     // If linked to a collection watch, unlink
     setCollection((prev) =>
       prev.map((cw) => (cw.listingId === id ? { ...cw, isListedForSale: false, listingId: undefined } : cw))
@@ -2476,10 +2516,20 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const toggleListingStatus = (id: number, newStatus: WatchListing['status']) => {
+    const existing = listings.find((item) => item.id === id);
+    const becameAvailable = existing && existing.status !== 'available' && newStatus === 'available';
+
     setListings((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
     );
-    showToast('Status Changed', `Listing status updated to ${newStatus}`, 'info');
+
+    if (becameAvailable && wishlist.includes(id)) {
+      setWishlistAvailableIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      setHighlightedWishlistIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
+
+    const label = newStatus === 'coming_soon' ? 'Coming Soon' : newStatus === 'sold' ? 'Sold' : 'Available';
+    showToast('Status Changed', `Listing status updated to ${label}`, 'info');
 
     if (isGatewayConnected) {
       marketplaceApi.updateStatus(id, newStatus).catch((err) => {
@@ -2534,7 +2584,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       images: watch.images.length > 0 ? watch.images : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80'],
       description: description || watch.notes || `Collector-owned ${watch.brand} ${watch.model} (${watch.referenceNumber}) from private vault.`,
       authenticityVerified: true,
-      status: 'active',
+      status: 'available',
       createdAt: new Date().toISOString(),
       viewsCount: 1,
       wishlistCount: 0,
@@ -2688,6 +2738,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const clearWishlist = () => {
     setWishlist([]);
+    setWishlistAvailableIds([]);
+    setHighlightedWishlistIds([]);
     if (currentUser?.id && currentUser.id > 0) {
       try {
         localStorage.removeItem(`chronos_wishlist_${currentUser.id}`);
@@ -2700,6 +2752,21 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (isGatewayConnected && currentUser?.id && currentUser.id > 0) {
       buyerWishlistApi.clearWishlist(currentUser.id).catch((err) => {
         console.warn('Failed to clear BuyerWishlist microservice', err);
+      });
+    }
+  };
+
+  const acknowledgeWishlistNotifications = () => {
+    setWishlistAvailableIds((prev) => {
+      if (prev.length > 0) {
+        setHighlightedWishlistIds((h) => Array.from(new Set([...h, ...prev])));
+      }
+      return [];
+    });
+
+    if (isGatewayConnected && currentUser?.id && currentUser.id > 0) {
+      buyerWishlistApi.acknowledgeNotifications(currentUser.id).catch((err) => {
+        console.warn('Failed to acknowledge wishlist notifications', err);
       });
     }
   };
@@ -3024,7 +3091,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const filteredListings = useMemo(() => {
     return listings
       .filter((watch) => {
-        if (watch.status !== 'active') return false;
+        if (watch.status !== 'available' && watch.status !== 'coming_soon' && watch.status !== 'sold') return false;
 
         // Search query
         if (filters.searchQuery?.trim()) {
@@ -3219,6 +3286,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         deleteFromCollection,
         unlinkCollectionListing,
         wishlist,
+        wishlistAvailableIds,
+        highlightedWishlistIds,
+        acknowledgeWishlistNotifications,
         toggleWishlist,
         isInWishlist,
         clearWishlist,

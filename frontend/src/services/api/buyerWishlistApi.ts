@@ -10,6 +10,7 @@ export interface WishlistItemResponse {
   notes?: string;
   priority: string;
   addedAt: string;
+  hasAvailabilityNotification?: boolean;
 }
 
 export const buyerWishlistApi = {
@@ -53,6 +54,13 @@ export const buyerWishlistApi = {
     return request<WishlistItemResponse>(`/api/buyer-wishlist/${id}/notes`, {
       method: 'PUT',
       body: JSON.stringify({ notes, priority })
+    });
+  },
+
+  // POST /api/buyer-wishlist/acknowledge?buyerId={buyerId}
+  acknowledgeNotifications: async (buyerId: number): Promise<{ acknowledgedCount: number }> => {
+    return request<{ acknowledgedCount: number }>(`/api/buyer-wishlist/acknowledge?buyerId=${encodeURIComponent(buyerId)}`, {
+      method: 'POST'
     });
   }
 };

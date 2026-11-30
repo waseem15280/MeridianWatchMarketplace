@@ -72,7 +72,7 @@ public class WatchListing : BaseAuditableEntity<int>
     public bool AuthenticityVerified { get; set; }
 
     // Status & Metrics
-    public string Status { get; set; } = "active";
+    public string Status { get; set; } = "available";
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 

@@ -9,7 +9,8 @@ public record WishlistItemDto(
     decimal? PriceWhenAdded,
     string? Notes,
     string Priority,
-    DateTimeOffset AddedAt
+    DateTimeOffset AddedAt,
+    bool HasAvailabilityNotification = false
 );
 
 public record AddWishlistItemRequest(

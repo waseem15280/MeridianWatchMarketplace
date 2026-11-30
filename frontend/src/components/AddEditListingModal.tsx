@@ -94,6 +94,7 @@ export const AddEditListingModal: React.FC = () => {
   const [hasOriginalPapers, setHasOriginalPapers] = useState(false);
   const [description, setDescription] = useState('');
   const [provenanceNotes, setProvenanceNotes] = useState('');
+  const [status, setStatus] = useState<'available' | 'coming_soon' | 'sold'>('available');
 
   // Image upload state (up to 5 images)
   const [imageItems, setImageItems] = useState<ImageItem[]>([]);
@@ -122,6 +123,7 @@ export const AddEditListingModal: React.FC = () => {
       setPrice(editingListing.price ?? 0);
       setCondition(editingListing.condition || '');
       setMovement(editingListing.movement || '');
+      setStatus(editingListing.status || 'available');
 
       const presetMaterials = ['Stainless Steel', 'Gold Plated', 'Platinum', 'Titanium', 'Ceramic', 'Bronze'];
       if (presetMaterials.includes(editingListing.caseMaterial)) {
@@ -317,7 +319,8 @@ export const AddEditListingModal: React.FC = () => {
           hasOriginalPapers,
           description: description.trim() || `Certified ${finalBrand} ${model}${condition ? ` in ${condition} condition` : ''}.`,
           provenanceNotes: provenanceNotes.trim() || undefined,
-          images: verifiedUrls
+          images: verifiedUrls,
+          status
         });
         showToast('Listing Updated', 'Your timepiece listing has been updated.', 'success');
       } else {
@@ -340,7 +343,7 @@ export const AddEditListingModal: React.FC = () => {
           provenanceNotes: provenanceNotes.trim() || undefined,
           images: verifiedUrls,
           authenticityVerified: true,
-          status: 'active'
+          status
         });
         showToast('Listing Published', 'Your timepiece has been published to the marketplace.', 'success');
       }
@@ -531,6 +534,22 @@ export const AddEditListingModal: React.FC = () => {
                     {m}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#57534E] uppercase tracking-wider mb-1.5">
+                Listing Status
+              </label>
+              <select
+                id="listing-status-select"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as 'available' | 'coming_soon' | 'sold')}
+                className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] focus:outline-none focus:border-[#967139]"
+              >
+                <option value="available">Available</option>
+                <option value="coming_soon">Coming Soon</option>
+                <option value="sold">Sold</option>
               </select>
             </div>
 

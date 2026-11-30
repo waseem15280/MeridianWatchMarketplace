@@ -59,7 +59,7 @@ export const SellerDashboard: React.FC = () => {
   const myListings = (canManageAllSellers && viewAllSellers)
     ? listings
     : listings.filter((l) => String(l.sellerId) === String(currentUser.id));
-  const myActiveListings = myListings.filter((l) => l.status === 'active');
+  const myActiveListings = myListings.filter((l) => l.status === 'available');
   const myReviews = getSellerReviews(String(currentUser.id));
 
   // Unlisted collection watches
@@ -327,14 +327,14 @@ export const SellerDashboard: React.FC = () => {
                         {/* Status Badge */}
                         <span
                           className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${
-                            watch.status === 'active'
+                            watch.status === 'available'
                               ? 'bg-[#3D5A45]/15 text-[#3D5A45] border border-[#3D5A45]/30'
                               : watch.status === 'sold'
                               ? 'bg-[#EDE8E0] text-[#78716C] border border-[#DDD6CB]'
                               : 'bg-[#C5A880]/20 text-[#78592A] border border-[#C5A880]/40'
                           }`}
                         >
-                          {watch.status}
+                          {watch.status === 'coming_soon' ? 'Coming Soon' : watch.status === 'sold' ? 'Sold' : 'Available'}
                         </span>
                       </div>
 
@@ -366,26 +366,33 @@ export const SellerDashboard: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      {/* Toggle status (Active / Paused) */}
-                      {watch.status !== 'sold' && (
-                        <button
-                          id={`toggle-status-btn-${watch.id}`}
-                          onClick={() =>
+                      {/* Status Dropdown */}
+                      <div className="flex items-center gap-1.5 mr-1">
+                        <label
+                          htmlFor={`status-select-${watch.id}`}
+                          className="text-[11px] font-semibold text-[#78716C] hidden sm:inline"
+                        >
+                          Status:
+                        </label>
+                        <select
+                          id={`status-select-${watch.id}`}
+                          disabled={!isSeller}
+                          value={watch.status}
+                          onChange={(e) =>
                             toggleListingStatus(
                               watch.id,
-                              watch.status === 'active' ? 'paused' : 'active'
+                              e.target.value as 'available' | 'coming_soon' | 'sold'
                             )
                           }
-                          className="p-2 rounded-xl bg-[#FAF8F5] border border-[#D8D0C5] hover:border-[#B8AEA3] text-[#57534E] transition-colors"
-                          title={watch.status === 'active' ? 'Pause Listing' : 'Activate Listing'}
+                          className={`bg-[#FAF8F5] border border-[#D8D0C5] text-[#1C1917] text-xs font-medium rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#967139] ${
+                            !isSeller ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                          }`}
                         >
-                          {watch.status === 'active' ? (
-                            <PauseCircle className="w-4 h-4 text-[#967139]" />
-                          ) : (
-                            <PlayCircle className="w-4 h-4 text-[#3D5A45]" />
-                          )}
-                        </button>
-                      )}
+                          <option value="available">Available</option>
+                          <option value="coming_soon">Coming Soon</option>
+                          <option value="sold">Sold</option>
+                        </select>
+                      </div>
 
                       {/* Edit Button */}
                       <button

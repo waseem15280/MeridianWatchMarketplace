@@ -81,7 +81,8 @@ wishlistApi.MapGet("/", async (int? buyerId, BuyerWishlistDbContext db) =>
             w.PriceWhenAdded,
             w.Notes,
             w.Priority.ToString(),
-            w.AddedAt
+            w.AddedAt,
+            w.HasAvailabilityNotification
         )).ToListAsync();
 
     return Results.Ok(items);
@@ -127,7 +128,8 @@ wishlistApi.MapPost("/", async (
             existing.PriceWhenAdded,
             existing.Notes,
             existing.Priority.ToString(),
-            existing.AddedAt
+            existing.AddedAt,
+            existing.HasAvailabilityNotification
         ));
     }
 
@@ -162,7 +164,8 @@ wishlistApi.MapPost("/", async (
         item.PriceWhenAdded,
         item.Notes,
         item.Priority.ToString(),
-        item.AddedAt
+        item.AddedAt,
+        item.HasAvailabilityNotification
     ));
 });
 
@@ -222,6 +225,61 @@ wishlistApi.MapPut("/{id:int}/notes", async (int id, UpdateWishlistNotesRequest 
 
     await db.SaveChangesAsync();
     return Results.Ok(item);
+});
+
+// 7. DELETE /api/buyer-wishlist/by-listing/{listingId:int} - Cascade delete when seller deletes a listing
+wishlistApi.MapDelete("/by-listing/{listingId:int}", async (int listingId, BuyerWishlistDbContext db) =>
+{
+    var items = await db.WishlistItems.Where(w => w.ListingId == listingId).ToListAsync();
+    if (items.Count > 0)
+    {
+        db.WishlistItems.RemoveRange(items);
+        await db.SaveChangesAsync();
+    }
+
+    return Results.NoContent();
+});
+
+// 8. POST /api/buyer-wishlist/notify-available/{listingId:int} - Mark wishlist items as newly available
+wishlistApi.MapPost("/notify-available/{listingId:int}", async (int listingId, BuyerWishlistDbContext db) =>
+{
+    var items = await db.WishlistItems.Where(w => w.ListingId == listingId).ToListAsync();
+    foreach (var item in items)
+    {
+        item.HasAvailabilityNotification = true;
+    }
+
+    if (items.Count > 0)
+    {
+        await db.SaveChangesAsync();
+    }
+
+    return Results.Ok(new { notifiedCount = items.Count });
+});
+
+// 9. POST /api/buyer-wishlist/acknowledge?buyerId={buyerId} - Clear notification badge when buyer visits wishlist
+wishlistApi.MapPost("/acknowledge", async (int? buyerId, BuyerWishlistDbContext db) =>
+{
+    if (!buyerId.HasValue || buyerId.Value <= 0)
+    {
+        return Results.BadRequest(new { message = "Valid numeric BuyerId is required." });
+    }
+
+    var items = await db.WishlistItems
+        .Where(w => w.BuyerId == buyerId.Value && w.HasAvailabilityNotification)
+        .ToListAsync();
+
+    foreach (var item in items)
+    {
+        item.HasAvailabilityNotification = false;
+    }
+
+    if (items.Count > 0)
+    {
+        await db.SaveChangesAsync();
+    }
+
+    return Results.Ok(new { acknowledgedCount = items.Count });
 });
 
 app.Run();

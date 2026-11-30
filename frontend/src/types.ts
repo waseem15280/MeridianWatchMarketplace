@@ -357,7 +357,7 @@ export interface WatchListing {
   authenticityVerified: boolean;
   
   // Status & Metrics
-  status: 'active' | 'reserved' | 'sold' | 'paused';
+  status: 'available' | 'coming_soon' | 'sold';
   createdAt: string;
   viewsCount: number;
   wishlistCount: number;
