@@ -26,7 +26,6 @@ import {
   UserAccount,
   UserLogin
 } from './src/types';
-import { INITIAL_CONVERSATIONS } from './src/services/mockData';
 import { signalRService } from './src/services/signalrService';
 
 // Configure native mobile notifications so they behave like standard OS app notifications
@@ -219,40 +218,7 @@ export default function App() {
       }
     } catch (err: any) {
       console.warn('Login error:', err);
-      // Fallback demo mode if backend is unreachable
-      if (userToAuth.includes('geneva') || userToAuth === '7') {
-        const fallbackSeller: UserAccount = {
-          id: 7,
-          userLoginId: 4,
-          name: 'Geneva Horology Gallery',
-          email: 'contact@genevahorology.ch',
-          role: 'seller',
-          location: 'Geneva, Switzerland',
-          isKycDone: false,
-          phone: '+41 22 819 4000',
-          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
-        };
-        setLoggedInUser({ id: 4, username: userToAuth, email: 'contact@genevahorology.ch', isActive: true });
-        setSellerAccounts([fallbackSeller]);
-        setActiveSeller(fallbackSeller);
-      } else if (userToAuth.includes('alexander') || userToAuth === '1') {
-        const vanceSeller: UserAccount = {
-          id: 1,
-          userLoginId: 1,
-          name: 'Alexander Vance (Dealer Studio)',
-          email: 'alexander.vance@horology.com',
-          role: 'seller',
-          location: 'New York, USA',
-          isKycDone: false,
-          phone: '+1 212 555 0199',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
-        };
-        setLoggedInUser({ id: 1, username: userToAuth, email: 'alexander.vance@horology.com', isActive: true });
-        setSellerAccounts([vanceSeller]);
-        setActiveSeller(vanceSeller);
-      } else {
-        setLoginError(err?.message || 'Invalid credentials. Please verify your username and password.');
-      }
+      setLoginError(err?.message || 'Unable to sign in. Please check your credentials and server connection.');
     } finally {
       setIsLoggingIn(false);
     }
@@ -371,7 +337,7 @@ export default function App() {
         }
       }
 
-      let baseConvs = Array.from(mergedMap.values())
+      const baseConvs = Array.from(mergedMap.values())
         .filter((c) => {
           const deletedTs = deletedConvsRef.current[c.id] || 0;
           return new Date(c.lastMessageAt).getTime() > deletedTs;
@@ -379,13 +345,6 @@ export default function App() {
         .sort(
           (a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime()
         );
-      if (baseConvs.length === 0) {
-        baseConvs = INITIAL_CONVERSATIONS.filter((c) => {
-          if (c.sellerId !== activeSeller.id) return false;
-          const deletedTs = deletedConvsRef.current[c.id] || 0;
-          return new Date(c.lastMessageAt).getTime() > deletedTs;
-        });
-      }
 
       // Recompute unreadCountSeller so already-read messages never show on the badge after login
       const adjustedConvs = await Promise.all(
@@ -869,7 +828,7 @@ export default function App() {
                 <Text style={styles.inputLabel}>Backend Server URL</Text>
                 <TextInput
                   style={[styles.formInput, { backgroundColor: '#FFFFFF', fontSize: 12 }]}
-                  placeholder="http://192.168.1.33:3000"
+                  placeholder="https://thcwatches.com"
                   placeholderTextColor="#A8A29E"
                   autoCapitalize="none"
                   value={serverUrlInput}
@@ -889,31 +848,6 @@ export default function App() {
                 <Text style={styles.signInButtonText}>Sign In to Boutique</Text>
               )}
             </TouchableOpacity>
-          </View>
-
-          {/* Quick Demo Sign-in Chips */}
-          <View style={styles.quickLoginSection}>
-            <Text style={styles.quickLoginHeading}>Quick Dealer Logins (One-Tap)</Text>
-            <View style={styles.quickChipsWrapper}>
-              {[
-                { label: 'Geneva Horology (#7)', user: 'geneva_dealer', pass: '' },
-                { label: 'Alexander Vance Studio (#1)', user: 'alexander', pass: '' },
-                { label: 'Crown & Caliber Atelier (#8)', user: 'crown_atelier', pass: '' },
-                { label: 'Ginza Chrono Vault (#9)', user: 'ginza_vault', pass: '' }
-              ].map((item, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  style={styles.demoLoginChip}
-                  onPress={() => {
-                    setUsernameInput(item.user);
-                    setPasswordInput(item.pass);
-                    handleLogin(item.user, item.pass);
-                  }}
-                >
-                  <Text style={styles.demoLoginChipText}>{item.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
           </View>
         </ScrollView>
       </SafeAreaView>

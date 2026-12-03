@@ -337,209 +337,6 @@ const DEFAULT_FILTERS: FilterOptions = {
   caseDiameterRange: [30, 48]
 };
 
-export const DEFAULT_SERVICE_REQUESTS: ServiceRequest[] = [
-  {
-    id: 1,
-    userId: 1,
-    customerName: 'Alexander Vance',
-    customerEmail: 'alexander.vance@horology.com',
-    customerPhone: '+1 212 555 0199',
-    watchBrand: 'Patek Philippe',
-    watchModel: 'Calatrava 5196G White Gold',
-    movementType: 'Manual Winding',
-    isWorking: false,
-    glassChangeRequired: true,
-    issueDescription: 'Watch stopped ticking after minor impact. Front sapphire crystal has hairline fracture near 2 o\'clock.',
-    currentState: 'ServiceRequestCreated',
-    createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    auditLogs: [
-      {
-        id: 1,
-        serviceRequestId: 1,
-        fromState: 'ServiceRequestCreated',
-        toState: 'ServiceRequestCreated',
-        action: 'Service Request Created',
-        triggeredByUserId: 1,
-        triggeredByName: 'Alexander Vance',
-        triggeredByRole: 'buyer',
-        notes: 'Initial request submitted with sapphire glass replacement inquiry.',
-        timestamp: new Date(Date.now() - 2 * 86400000).toISOString()
-      }
-    ]
-  },
-  {
-    id: 2,
-    userId: 2,
-    customerName: 'Julian Sterling',
-    customerEmail: 'j.sterling@collector.io',
-    customerPhone: '+44 20 7946 0912',
-    watchBrand: 'Audemars Piguet',
-    watchModel: 'Royal Oak \'Jumbo\' Extra-Thin 15202ST',
-    movementType: 'Automatic',
-    isWorking: true,
-    glassChangeRequired: false,
-    issueDescription: 'Movement running fast (+28s/day). Needs complete ultrasonic cleaning, gasket refresh, and regulation.',
-    currentState: 'ServiceRequestAccepted',
-    estimatedPrice: 45000,
-    serviceNotes: 'Standard Calibre 2121 complete overhaul and demagnetization required.',
-    createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    auditLogs: [
-      {
-        id: 2,
-        serviceRequestId: 2,
-        fromState: 'ServiceRequestCreated',
-        toState: 'ServiceRequestAccepted',
-        action: 'Accept Request',
-        triggeredByUserId: 11,
-        triggeredByName: 'Jean-Marc Piguet (Service Lead)',
-        triggeredByRole: 'service_executive',
-        notes: 'Approved diagnostic inspection. Estimated cost quoted at ₹45,000.',
-        timestamp: new Date(Date.now() - 3 * 86400000).toISOString()
-      }
-    ]
-  },
-  {
-    id: 3,
-    userId: 1,
-    customerName: 'Alexander Vance',
-    customerEmail: 'alexander.vance@horology.com',
-    customerPhone: '+1 212 555 0199',
-    watchBrand: 'Rolex',
-    watchModel: 'Submariner Date 126610LN',
-    movementType: 'Automatic',
-    isWorking: true,
-    glassChangeRequired: false,
-    issueDescription: 'Periodic bezel stiffness and periodic amplitude drop on Calibre 3235.',
-    currentState: 'InTransit',
-    estimatedPrice: 32000,
-    courierCompany: 'Blue Dart Express',
-    trackingNumber: 'BD-882910394IN',
-    serviceNotes: 'Customer dispatched via insured express parcel.',
-    createdAt: new Date(Date.now() - 6 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 1 * 86400000).toISOString(),
-    auditLogs: [
-      {
-        id: 3,
-        serviceRequestId: 3,
-        fromState: 'ServiceRequestAccepted',
-        toState: 'InTransit',
-        action: 'Dispatch Watch',
-        triggeredByUserId: 1,
-        triggeredByName: 'Alexander Vance',
-        triggeredByRole: 'buyer',
-        notes: 'Shipped via Blue Dart Express, tracking #BD-882910394IN',
-        timestamp: new Date(Date.now() - 1 * 86400000).toISOString()
-      }
-    ]
-  },
-  {
-    id: 4,
-    userId: 4,
-    customerName: 'Geneva Horology Gallery',
-    customerEmail: 'contact@genevahorology.ch',
-    customerPhone: '+41 22 731 0022',
-    watchBrand: 'Omega',
-    watchModel: 'Speedmaster Professional \'Moonwatch\' Sapphire',
-    movementType: 'Manual Winding',
-    isWorking: false,
-    glassChangeRequired: false,
-    issueDescription: 'Chronograph reset pusher unresponsive; Calibre 1861 balance assembly replacement required.',
-    currentState: 'UnderRepair',
-    estimatedPrice: 38500,
-    courierCompany: 'DHL International',
-    trackingNumber: 'DHL-554499118',
-    serviceNotes: 'Disassembly complete. Escapement cleaned; waiting on authentic Omega 1861 reset hammer.',
-    createdAt: new Date(Date.now() - 9 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    auditLogs: [
-      {
-        id: 4,
-        serviceRequestId: 4,
-        fromState: 'InTransit',
-        toState: 'UnderRepair',
-        action: 'Begin Repair',
-        triggeredByUserId: 11,
-        triggeredByName: 'Jean-Marc Piguet (Service Lead)',
-        triggeredByRole: 'service_executive',
-        notes: 'Package received in good order. Transferred to master watchmaker bench #3.',
-        timestamp: new Date(Date.now() - 2 * 86400000).toISOString()
-      }
-    ]
-  },
-  {
-    id: 5,
-    userId: 1,
-    customerName: 'Alexander Vance',
-    customerEmail: 'alexander.vance@horology.com',
-    customerPhone: '+1 212 555 0199',
-    watchBrand: 'Cartier',
-    watchModel: 'Santos de Cartier Medium Steel',
-    movementType: 'Automatic',
-    isWorking: true,
-    glassChangeRequired: true,
-    issueDescription: 'Glass scratched, routine 5-year overhaul of Calibre 1847 MC.',
-    currentState: 'InTesting',
-    estimatedPrice: 28000,
-    courierCompany: 'FedEx Express',
-    trackingNumber: 'FDX-771122334',
-    serviceNotes: 'Sapphire crystal replaced with genuine Cartier optic. Calibre 1847 MC re-lubricated. Currently in 5-position chronometer timing machine.',
-    createdAt: new Date(Date.now() - 14 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 12 * 3600000).toISOString(),
-    auditLogs: [
-      {
-        id: 5,
-        serviceRequestId: 5,
-        fromState: 'UnderRepair',
-        toState: 'InTesting',
-        action: 'Move to Testing',
-        triggeredByUserId: 11,
-        triggeredByName: 'Jean-Marc Piguet (Service Lead)',
-        triggeredByRole: 'service_executive',
-        notes: 'Reassembly passed. 48-hour power reserve and 100m ISO 22810 pressure test initiated.',
-        timestamp: new Date(Date.now() - 12 * 3600000).toISOString()
-      }
-    ]
-  },
-  {
-    id: 6,
-    userId: 2,
-    customerName: 'Julian Sterling',
-    customerEmail: 'j.sterling@collector.io',
-    customerPhone: '+44 20 7946 0912',
-    watchBrand: 'Vacheron Constantin',
-    watchModel: 'Overseas Chronograph Blue Dial',
-    movementType: 'Automatic',
-    isWorking: true,
-    glassChangeRequired: false,
-    issueDescription: 'Comprehensive factory service, column-wheel chronograph calibration, case satin refinishing.',
-    currentState: 'TransitBack',
-    estimatedPrice: 62000,
-    courierCompany: 'Blue Dart Express',
-    trackingNumber: 'BD-11223344IN',
-    returnCourierCompany: 'Blue Dart Secure Armored',
-    returnTrackingNumber: 'BD-RET-99002211IN',
-    serviceNotes: 'All Geneva seal performance requirements exceeded (+1.8s/day average). Dispatched in protective THC service pod.',
-    createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 4 * 3600000).toISOString(),
-    auditLogs: [
-      {
-        id: 6,
-        serviceRequestId: 6,
-        fromState: 'InTesting',
-        toState: 'TransitBack',
-        action: 'Dispatch Return',
-        triggeredByUserId: 11,
-        triggeredByName: 'Jean-Marc Piguet (Service Lead)',
-        triggeredByRole: 'service_executive',
-        notes: 'Testing passed with honors. Dispatched back to customer via Blue Dart Secure.',
-        timestamp: new Date(Date.now() - 4 * 3600000).toISOString()
-      }
-    ]
-  }
-];
-
 const ROLES_STORAGE_KEY = 'thc_dynamic_roles_v1';
 
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
@@ -680,7 +477,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch {}
     }
-    return DEFAULT_SERVICE_REQUESTS;
+    return [];
   });
 
   const [compareList, setCompareList] = useState<number[]>([]);
@@ -773,34 +570,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // ================= SELLER ONBOARDING & VERIFICATION STATE =================
-  const DEFAULT_SELLER_REQUESTS: SellerOnboardingRequest[] = [
-    {
-      id: 1,
-      type: 'new_user',
-      username: 'geneva_horology',
-      email: 'contact@genevahorology.ch',
-      displayName: 'Geneva Horology Gallery',
-      location: 'Geneva, Switzerland',
-      bio: 'Specialized in vintage Patek Philippe and Audemars Piguet certified timepieces since 1998.',
-      status: 'pending',
-      submittedAt: new Date(Date.now() - 18 * 3600000).toISOString(),
-      userNotified: false
-    },
-    {
-      id: 2,
-      type: 'new_persona',
-      userLoginId: 2,
-      username: 'alex_vance',
-      email: 'alex@meridian.com',
-      displayName: 'Vance Chrono Atelier',
-      location: 'London, UK',
-      bio: 'Curated collection of 1960s-1970s sports chronographs and tool watches.',
-      status: 'pending',
-      submittedAt: new Date(Date.now() - 6 * 3600000).toISOString(),
-      userNotified: false
-    }
-  ];
-
   const [sellerOnboardingRequests, setSellerOnboardingRequests] = useState<SellerOnboardingRequest[]>(() => {
     const saved = localStorage.getItem('chronos_seller_requests');
     if (saved) {
@@ -809,7 +578,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch {}
     }
-    return DEFAULT_SELLER_REQUESTS;
+    return [];
   });
 
   const [sellerNotifications, setSellerNotifications] = useState<SellerDecisionNotification[]>(() => {

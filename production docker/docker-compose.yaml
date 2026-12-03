@@ -48,6 +48,12 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
 
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
+
       ConnectionStrings__MarketplaceDbConnection: >-
         Host=postgres;
         Port=5432;
@@ -61,6 +67,8 @@ services:
       Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME}
       Cloudinary__ApiKey: ${CLOUDINARY_API_KEY}
       Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET}
+
+      Services__BuyerWishlistUrl: http://buyer-wishlist-api:8080
 
     depends_on:
       postgres:
@@ -81,6 +89,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
+
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
 
       ConnectionStrings__CollectorVaultDbConnection: >-
         Host=postgres;
@@ -113,6 +127,12 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
 
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
+
       ConnectionStrings__BuyerWishlistDbConnection: >-
         Host=postgres;
         Port=5432;
@@ -144,6 +164,12 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
 
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
+
       ConnectionStrings__SellerHubDbConnection: >-
         Host=postgres;
         Port=5432;
@@ -170,6 +196,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
+
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
 
       ConnectionStrings__CustomerOrdersDbConnection: >-
         Host=postgres;
@@ -205,12 +237,22 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
 
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
+
       ConnectionStrings__UserAccountDbConnection: >-
         Host=postgres;
         Port=5432;
         Database=UserAccountDb;
         Username=${POSTGRES_USER};
         Password=${POSTGRES_PASSWORD}
+
+      Seed__AdminUsername: ${SEED_ADMIN_USERNAME:-admin}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-admin@thcwatches.com}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD}
 
     depends_on:
       postgres:
@@ -231,6 +273,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
+
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
 
       ConnectionStrings__UserAccountDbConnection: >-
         Host=postgres;
@@ -270,6 +318,12 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
 
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
+
       ConnectionStrings__ServiceCenterDbConnection: >-
         Host=postgres;
         Port=5432;
@@ -296,6 +350,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
+
+      Jwt__Key: ${JWT_SIGNING_KEY}
+      Jwt__Issuer: MeridianWatchMarketplace
+      Jwt__Audience: MeridianWatchMarketplace
+      Cors__AllowedOrigins__0: ${FRONTEND_BASE_URL:-https://thcwatches.com}
+      Cors__AllowedOrigins__1: https://www.thcwatches.com
 
       ReverseProxy__Clusters__marketplace-cluster__Destinations__marketplace-destination__Address: http://marketplace-api:8080
 
