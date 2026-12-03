@@ -25,7 +25,7 @@ export const SellerConnectDownloadModal: React.FC = () => {
   const [manifest, setManifest] = useState<VersionManifest>({
     version: '1.0.0',
     versionCode: 1,
-    apkUrl: '/downloads/seller-connect.apk',
+    apkUrl: '/downloads/application-V1.apk',
     releaseNotes: 'Initial Android release of Seller Connect for The Heritage Club.'
   });
   const [copied, setCopied] = useState(false);
