@@ -313,6 +313,10 @@ interface MarketplaceContextType {
   setChatWatch: (watch: WatchListing | null) => void;
   openSellerChat: (watch: WatchListing) => void;
 
+  // Seller Connect Mobile App Download Modal
+  isSellerAppModalOpen: boolean;
+  setIsSellerAppModalOpen: (open: boolean) => void;
+
   // Toasts
   toasts: ToastMessage[];
   showToast: (title: string, message: string, type?: ToastMessage['type']) => void;
@@ -696,6 +700,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [checkoutWatch, setCheckoutWatch] = useState<WatchListing | null>(null);
   const [isReviewOpen, setIsReviewOpen] = useState<boolean>(false);
+  const [isSellerAppModalOpen, setIsSellerAppModalOpen] = useState<boolean>(false);
   const [reviewTarget, setReviewTarget] = useState<{
     sellerId: string;
     sellerName: string;
@@ -3341,6 +3346,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         chatWatch,
         setChatWatch,
         openSellerChat,
+        isSellerAppModalOpen,
+        setIsSellerAppModalOpen,
         toasts,
         showToast,
         removeToast

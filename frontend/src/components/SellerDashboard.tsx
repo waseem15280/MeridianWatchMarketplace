@@ -21,7 +21,8 @@ import {
   Sparkles,
   Layers,
   Send,
-  Info
+  Info,
+  Smartphone
 } from 'lucide-react';
 import { WatchListing, CollectionWatch } from '../types';
 
@@ -41,7 +42,8 @@ export const SellerDashboard: React.FC = () => {
     replyToSellerReview,
     setSelectedWatch,
     showToast,
-    hasPermission
+    hasPermission,
+    setIsSellerAppModalOpen
   } = useMarketplace();
 
   const [activeSubTab, setActiveSubTab] = useState<'listings' | 'from-collection' | 'reviews'>('listings');
@@ -108,29 +110,41 @@ export const SellerDashboard: React.FC = () => {
             </div>
           </div>
 
-          <button
-            id="seller-create-new-listing-btn"
-            disabled={!isSeller}
-            onClick={() => {
-              if (isSeller) {
-                setEditingListing(null);
-                setIsAddListingOpen(true);
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              id="seller-download-app-btn"
+              type="button"
+              onClick={() => setIsSellerAppModalOpen(true)}
+              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold bg-[#FFFFFF] hover:bg-[#EDE8E0] text-[#1C1917] border border-[#D8D0C5] transition-all shadow-2xs cursor-pointer"
+            >
+              <Smartphone className="w-4 h-4 text-[#967139]" />
+              <span>Seller App (APK)</span>
+            </button>
+
+            <button
+              id="seller-create-new-listing-btn"
+              disabled={!isSeller}
+              onClick={() => {
+                if (isSeller) {
+                  setEditingListing(null);
+                  setIsAddListingOpen(true);
+                }
+              }}
+              title={
+                !isSeller
+                  ? 'Only users with the seller role can create new listings. Switch to a Seller persona in the top right menu.'
+                  : 'Create New Listing'
               }
-            }}
-            title={
-              !isSeller
-                ? 'Only users with the seller role can create new listings. Switch to a Seller persona in the top right menu.'
-                : 'Create New Listing'
-            }
-            className={`flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold transition-all shrink-0 ${
-              isSeller
-                ? 'bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] shadow-md cursor-pointer'
-                : 'bg-[#E5DFD5] text-[#8C7D70] cursor-not-allowed opacity-60 shadow-none'
-            }`}
-          >
-            <PlusCircle className={`w-4 h-4 ${isSeller ? 'text-[#C5A880]' : 'text-[#8C7D70]'}`} />
-            <span>Create New Listing</span>
-          </button>
+              className={`flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                isSeller
+                  ? 'bg-[#1C1917] hover:bg-[#2D2A26] text-[#FAF8F5] shadow-md cursor-pointer'
+                  : 'bg-[#E5DFD5] text-[#8C7D70] cursor-not-allowed opacity-60 shadow-none'
+              }`}
+            >
+              <PlusCircle className={`w-4 h-4 ${isSeller ? 'text-[#C5A880]' : 'text-[#8C7D70]'}`} />
+              <span>Create New Listing</span>
+            </button>
+          </div>
         </div>
 
         {/* 4 Metrics Cards */}

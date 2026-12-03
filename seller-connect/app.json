@@ -4,13 +4,24 @@
     "slug": "seller-connect",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1C1917"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.thc.sellerconnect"
     },
     "android": {
       "package": "com.thc.sellerconnect",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1C1917"
+      },
       "permissions": [
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
@@ -18,7 +29,13 @@
       ]
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b5a303e2-ec9a-4478-a156-be7cf8c350a1"
+      }
     }
   }
 }

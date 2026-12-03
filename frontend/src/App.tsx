@@ -18,12 +18,13 @@ import { AddEditListingModal } from './components/AddEditListingModal';
 import { AddCollectionWatchModal } from './components/AddCollectionWatchModal';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SellerConnectChatModal } from './components/SellerConnectChatModal';
+import { SellerConnectDownloadModal } from './components/SellerConnectDownloadModal';
 import { LeaveReviewModal } from './components/LeaveReviewModal';
 import { CompareDrawer } from './components/CompareDrawer';
-import { ShieldCheck, Lock, Award, Heart } from 'lucide-react';
+import { ShieldCheck, Lock, Award, Heart, Smartphone } from 'lucide-react';
 
 const MarketplaceApp: React.FC = () => {
-  const { activeTab, isTabEnabled, isFeatureEnabled } = useMarketplace();
+  const { activeTab, isTabEnabled, isFeatureEnabled, setIsSellerAppModalOpen } = useMarketplace();
 
   return (
     <div className="min-h-screen bg-[#F5F2ED] text-[#1C1917] flex flex-col font-sans selection:bg-[#C5A880]/30 selection:text-[#1C1917]">
@@ -75,6 +76,15 @@ const MarketplaceApp: React.FC = () => {
               <Award className="w-3.5 h-3.5 text-[#967139]" />
               Buyer-Rated Sellers
             </span>
+            <button
+              id="footer-download-seller-app-btn"
+              type="button"
+              onClick={() => setIsSellerAppModalOpen(true)}
+              className="flex items-center gap-1.5 font-semibold text-[#1C1917] hover:text-[#967139] transition-colors cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-[#967139]" />
+              Get Seller Connect App (Android)
+            </button>
           </div>
 
           <div className="text-[#8C7D70] text-center md:text-right font-mono text-[11px]">
@@ -90,6 +100,7 @@ const MarketplaceApp: React.FC = () => {
       {isFeatureEnabled('collectorVault') && <AddCollectionWatchModal />}
       {isFeatureEnabled('ordersAndOffers') && <CheckoutModal />}
       <SellerConnectChatModal />
+      <SellerConnectDownloadModal />
       {isFeatureEnabled('ordersAndOffers') && <LeaveReviewModal />}
       <CompareDrawer />
 
