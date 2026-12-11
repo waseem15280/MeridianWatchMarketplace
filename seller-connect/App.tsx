@@ -47,7 +47,7 @@ export default function App() {
   const [isSelectingPersona, setIsSelectingPersona] = useState(false);
 
   // Login Form State
-  const [usernameInput, setUsernameInput] = useState('geneva_dealer');
+  const [usernameInput, setUsernameInput] = useState('Username or Email');
   const [passwordInput, setPasswordInput] = useState('');
   const [serverUrlInput, setServerUrlInput] = useState(signalRService.getServerUrl());
   const [showServerConfig, setShowServerConfig] = useState(false);
@@ -793,7 +793,7 @@ export default function App() {
               <Text style={styles.inputLabel}>Username or Email</Text>
               <TextInput
                 style={styles.formInput}
-                placeholder="e.g. geneva_dealer"
+                placeholder="e.g. seller username or email"
                 placeholderTextColor="#A8A29E"
                 autoCapitalize="none"
                 value={usernameInput}
