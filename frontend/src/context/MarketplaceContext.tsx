@@ -1849,84 +1849,26 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const approveSellerRequest = async (id: number, note?: string): Promise<boolean> => {
+    if (!isGatewayConnected) {
+      showToast('Gateway Disconnected', 'Cannot approve seller request while offline. Please connect to the backend gateway.', 'error');
+      return false;
+    }
+
     try {
       const target = sellerOnboardingRequests.find((r) => Number(r.id) === Number(id));
       if (!target) return false;
 
-      const updatedRequest: SellerOnboardingRequest = {
-        ...target,
-        status: 'approved',
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: currentLogin.username || 'admin',
-        userNotified: false
-      };
-
-      setSellerOnboardingRequests((prev) => {
-        const updated = prev.map((r) => (Number(r.id) === Number(id) ? updatedRequest : r));
-        localStorage.setItem('chronos_seller_requests', JSON.stringify(updated));
-        return updated;
+      await userManagementApi.approveSellerOnboardingRequest(id, {
+        adminUsername: currentLogin.username,
+        note
       });
 
-      // Provision the seller persona account
-      const sellerAccount: UserAccount = {
-        id: Date.now(),
-        userLoginId: target.userLoginId || 0,
-        name: target.displayName,
-        email: target.email,
-        role: 'seller',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        location: target.location || 'Geneva, Switzerland',
-        memberSince: new Date().getFullYear().toString(),
-        verifiedDealer: true,
-        bio: target.bio || `Certified THC Luxury Timepiece Dealer: ${target.displayName}`,
-        rating: 5.0,
-        reviewCount: 0,
-        totalSalesCount: 0,
-        responseRate: '100%',
-        avgShipTime: 'Within 24 hours',
-        isDefault: false
-      };
+      await loadSellerOnboardingRequests();
+      await loadAllLogins();
 
-      setAccounts((prev) => [...prev, sellerAccount]);
-
-      // If user is in allLogins, update their accounts list
-      setAllLogins((prev) =>
-        prev.map((l) => {
-          if (
-            (target.userLoginId && String(l.id) === String(target.userLoginId)) ||
-            l.username.toLowerCase() === target.username.toLowerCase() ||
-            l.email.toLowerCase() === target.email.toLowerCase()
-          ) {
-            return {
-              ...l,
-              accounts: [...(l.accounts || []), sellerAccount]
-            };
-          }
-          return l;
-        })
-      );
-
-      // Create decision notification for the user's next login session
-      const notification: SellerDecisionNotification = {
-        id: Date.now(),
-        requestId: target.id,
-        userLoginId: target.userLoginId,
-        username: target.username,
-        email: target.email,
-        status: 'approved',
-        displayName: target.displayName,
-        message:
-          note ||
-          'Congratulations! Your THC Verified Seller application has been reviewed and officially approved by THC Administration. Your Seller persona is now active, granting you full access to Seller Hub and timepiece listing capabilities.',
-        timestamp: new Date().toISOString(),
-        acknowledged: false
-      };
-
-      setSellerNotifications((prev) => {
-        const updated = [...prev, notification];
-        localStorage.setItem('chronos_seller_notifications', JSON.stringify(updated));
-        return updated;
-      });
+      const approvalMessage =
+        note ||
+        'Congratulations! Your THC Verified Seller application has been reviewed and officially approved by THC Administration. Your Seller persona is now active, granting you full access to Seller Hub and timepiece listing capabilities.';
 
       // Dispatch Email Notification via EmailService
       try {
@@ -1937,7 +1879,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             <h2 style="color:#C5A059; margin-top:0;">The Heritage Club — Seller Status Approved</h2>
             <p>Dear <strong>${target.displayName}</strong>,</p>
             <p>We are delighted to inform you that your application to become a verified seller on <strong>The Heritage Club</strong> has been approved.</p>
-            <p style="background:#EDE8E0; padding:12px; border-radius:8px;">${notification.message}</p>
+            <p style="background:#EDE8E0; padding:12px; border-radius:8px;">${approvalMessage}</p>
             <p>You may now sign in to access your Seller Hub and list luxury certified timepieces for collectors worldwide.</p>
             <p style="margin-top:24px; font-size:12px; color:#78716C;">The Heritage Club Concierge Atelier</p>
           </div>`
@@ -1946,23 +1888,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         console.warn('Could not dispatch approval email:', err);
       }
 
-      if (isGatewayConnected) {
-        try {
-          await userManagementApi.approveSellerOnboardingRequest(id, {
-            adminUsername: currentLogin.username,
-            note
-          });
-          await loadSellerOnboardingRequests();
-        } catch (err) {
-          console.warn('Gateway approve seller request error:', err);
-        }
-      }
-
       showToast('Seller Approved', `Approved seller onboarding for ${target.displayName}. Email notification dispatched.`, 'success');
       return true;
     } catch (err: any) {
       console.error('Approve seller request failed:', err);
-      showToast('Error', 'Failed to approve seller request.', 'error');
+      showToast('Error', err?.data?.message || err?.message || 'Failed to approve seller request.', 'error');
       return false;
     }
   };
