@@ -1400,7 +1400,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                   required
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  placeholder="e.g. waseema or waseem15280@gmail.com"
+                  placeholder="e.g. myemail@xyz.com"
                   className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                 />
               </div>
@@ -1538,7 +1538,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                       id="register-username-input"
                       value={registerUsername}
                       onChange={(e) => setRegisterUsername(e.target.value)}
-                      placeholder="e.g. sterling_collector"
+                      placeholder="Your Username"
                       className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                     />
                   </div>
@@ -1593,7 +1593,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                       id="register-account-name-input"
                       value={registerAccountName}
                       onChange={(e) => setRegisterAccountName(e.target.value)}
-                      placeholder="e.g. James Sterling"
+                      placeholder="Account Name"
                       className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                     />
                   </div>
@@ -1607,7 +1607,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                       id="register-location-input"
                       value={registerLocation}
                       onChange={(e) => setRegisterLocation(e.target.value)}
-                      placeholder="e.g. Geneva, Switzerland"
+                      placeholder="Location"
                       className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                     />
                   </div>
@@ -1681,7 +1681,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                     id="register-bio-input"
                     value={registerBio}
                     onChange={(e) => setRegisterBio(e.target.value)}
-                    placeholder="Tell other horologists about your passion or collection focus..."
+                    placeholder="Tell other watch enthusiasts about your passion or collection focus..."
                     className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                   />
                 </div>
@@ -1818,7 +1818,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenFiltersMobile }) => {
                   id="forgot-password-input"
                   value={forgotPasswordInput}
                   onChange={(e) => setForgotPasswordInput(e.target.value)}
-                  placeholder="e.g. waseema or waseem15280@gmail.com"
+                  placeholder="myemail@xyz.com"
                   className="w-full px-3 py-2 rounded-xl border border-[#D8D0C5] bg-[#FFFFFF] text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#85642F]"
                 />
                 <p className="text-[11px] text-[#A8A29E] mt-1">

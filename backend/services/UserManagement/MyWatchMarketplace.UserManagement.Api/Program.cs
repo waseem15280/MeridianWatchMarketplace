@@ -700,7 +700,7 @@ userApi.MapPost("/seller-onboarding/requests/{id:int}/approve", async (int id, A
                 Email = target.Email,
                 Role = UserRole.Seller,
                 Avatar = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
-                Location = target.Location ?? "Geneva, Switzerland",
+                Location = target.Location ?? "Unknown location",
                 MemberSince = DateTime.UtcNow.Year.ToString(),
                 VerifiedDealer = true,
                 Bio = target.Bio ?? $"Certified THC Luxury Timepiece Dealer: {target.DisplayName}",

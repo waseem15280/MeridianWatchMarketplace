@@ -127,7 +127,7 @@ vaultApi.MapPost("/", async (CreateVaultWatchRequest request, CollectorVaultDbCo
 {
     var watch = new VaultWatch
     {
-        UserId = request.UserId ?? 1,
+        UserId = request.UserId ?? 0,
         Brand = request.Brand,
         Model = request.Model,
         ReferenceNumber = request.ReferenceNumber,
@@ -229,13 +229,13 @@ vaultApi.MapPost("/{id:int}/list-for-sale", async (
     // Call Marketplace API to create new listing
     var listingReq = new CreateListingFromVaultRequest(
         SellerId: request.SellerId ?? watch.UserId,
-        SellerName: request.SellerName ?? "Alexander Vance",
+        SellerName: request.SellerName ?? "Unknown Seller",
         Brand: watch.Brand,
         Model: watch.Model,
         ReferenceNumber: watch.ReferenceNumber,
         Year: watch.Year,
         Price: request.Price,
-        Currency: "USD",
+        Currency: "INR",
         Condition: watch.Condition,
         Movement: watch.Movement,
         CaseMaterial: watch.CaseMaterial,

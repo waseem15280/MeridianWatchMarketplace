@@ -436,7 +436,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="text"
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
-                placeholder="e.g. Cosmograph Daytona, Nautilus, Royal Oak"
+                placeholder="e.g. Kohinoor, Janata, Moonphase"
                 required
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] focus:outline-none focus:border-[#967139]"
               />
@@ -454,7 +454,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="text"
                 value={referenceNumber}
                 onChange={(e) => setReferenceNumber(e.target.value)}
-                placeholder="e.g. 116500LN, 5711/1A (Optional)"
+                placeholder="may be written on caseback (Optional)"
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#1C1917] focus:outline-none focus:border-[#967139]"
               />
             </div>
@@ -468,7 +468,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="number"
                 value={year}
                 onChange={(e) => setYear(e.target.value === '' ? '' : Number(e.target.value))}
-                placeholder="e.g. 2024"
+                placeholder="e.g. 2026"
                 min={1900}
                 max={2030}
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#1C1917] focus:outline-none focus:border-[#967139]"
@@ -609,7 +609,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="text"
                 value={dialColor}
                 onChange={(e) => setDialColor(e.target.value)}
-                placeholder="e.g. Sunburst Blue, Panda White"
+                placeholder="e.g. Sunburst Blue, Milky White"
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] focus:outline-none focus:border-[#967139]"
               />
             </div>
@@ -622,7 +622,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="text"
                 value={braceletMaterial}
                 onChange={(e) => setBraceletMaterial(e.target.value)}
-                placeholder="e.g. Oystersteel Bracelet"
+                placeholder="e.g. stainless steel bracelet"
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] focus:outline-none focus:border-[#967139]"
               />
             </div>
@@ -778,7 +778,7 @@ export const AddEditListingModal: React.FC = () => {
                 type="text"
                 value={provenanceNotes}
                 onChange={(e) => setProvenanceNotes(e.target.value)}
-                placeholder="e.g. Single collector owner, serviced at Geneva Service Center in 2024"
+                placeholder="e.g. Single collector owner, serviced at THC in 2026"
                 className="w-full bg-[#FFFFFF] border border-[#D8D0C5] rounded-xl px-3.5 py-2.5 text-xs text-[#1C1917] focus:outline-none focus:border-[#967139]"
               />
             </div>
