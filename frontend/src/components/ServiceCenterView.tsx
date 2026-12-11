@@ -51,7 +51,7 @@ export const ServiceCenterView: React.FC = () => {
   const [actionModalType, setActionModalType] = useState<'accept' | 'reject' | 'ship' | 'return' | null>(null);
 
   // Form states for modals
-  const [newBrand, setNewBrand] = useState('Rolex');
+  const [newBrand, setNewBrand] = useState('HMT');
   const [newModel, setNewModel] = useState('');
   const [newMovement, setNewMovement] = useState<WatchMovement>('Automatic');
   const [newIsWorking, setNewIsWorking] = useState(true);
@@ -60,9 +60,9 @@ export const ServiceCenterView: React.FC = () => {
   const [newPhone, setNewPhone] = useState(currentUser?.phone || '');
 
   // Action form states
-  const [estimatedPriceInput, setEstimatedPriceInput] = useState<number>(25000);
+  const [estimatedPriceInput, setEstimatedPriceInput] = useState<number>(350);
   const [actionNotesInput, setActionNotesInput] = useState('');
-  const [courierCompanyInput, setCourierCompanyInput] = useState('Blue Dart Express');
+  const [courierCompanyInput, setCourierCompanyInput] = useState('DTDC');
   const [trackingNumberInput, setTrackingNumberInput] = useState('');
 
   // Filter requests based on user perspective and active filter pill
@@ -540,8 +540,8 @@ export const ServiceCenterView: React.FC = () => {
                       </div>
                     ) : (
                       <div className="text-[#1C1917] space-y-0.5">
-                        <div className="font-bold">Geneva Service Atelier</div>
-                        <div className="text-[#78716C]">Lead: Jean-Marc Piguet</div>
+                        <div className="font-bold">THC Service center executive</div>
+                        <div className="text-[#78716C]">Lead: ****</div>
                         {req.serviceNotes && (
                           <div className="text-[11px] text-[#85642F] mt-1 bg-[#85642F]/10 p-1.5 rounded-lg border border-[#85642F]/20">
                             {req.serviceNotes}

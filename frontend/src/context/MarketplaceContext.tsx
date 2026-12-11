@@ -741,7 +741,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setHighlightedWishlistIds([]);
       }
 
-      if (serviceRequestsRes.status === 'fulfilled' && Array.isArray(serviceRequestsRes.value) && serviceRequestsRes.value.length > 0) {
+      if (serviceRequestsRes.status === 'fulfilled' && Array.isArray(serviceRequestsRes.value)) {
         setServiceRequests(serviceRequestsRes.value);
         try {
           localStorage.setItem('chronos_service_requests', JSON.stringify(serviceRequestsRes.value));
