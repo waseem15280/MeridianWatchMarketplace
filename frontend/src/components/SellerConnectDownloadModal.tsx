@@ -23,16 +23,16 @@ interface VersionManifest {
 export const SellerConnectDownloadModal: React.FC = () => {
   const { isSellerAppModalOpen, setIsSellerAppModalOpen, showToast } = useMarketplace();
   const [manifest, setManifest] = useState<VersionManifest>({
-    version: '1.0.0',
-    versionCode: 1,
-    apkUrl: '/downloads/application-V1.apk',
-    releaseNotes: 'Initial Android release of Seller Connect for The Heritage Club.'
+    version: '1.2.0',
+    versionCode: 2,
+    apkUrl: '/downloads/application-V1.2.apk',
+    releaseNotes: 'Updated Android release of Seller Connect for The Heritage Club.'
   });
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!isSellerAppModalOpen) return;
-    fetch('/downloads/seller-connect-version.json')
+    fetch('/downloads/seller-connect-version.json', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.apkUrl) {
