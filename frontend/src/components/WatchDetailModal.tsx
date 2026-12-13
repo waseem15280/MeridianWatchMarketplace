@@ -182,18 +182,6 @@ export const WatchDetailModal: React.FC = () => {
                     </>
                   )}
 
-                  {/* Top Badges */}
-                  <div className="absolute top-4 left-4 flex flex-col gap-1.5">
-                    <span className="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#FFFFFF]/95 text-[#78592A] border border-[#C5A880]/50 shadow-2xs">
-                      {selectedWatch.condition}
-                    </span>
-                    {selectedWatch.authenticityVerified && (
-                      <span className="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#FFFFFF]/95 text-[#3D5A45] border border-[#3D5A45]/30 shadow-2xs">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#3D5A45]" />
-                        100% Certified Authentic
-                      </span>
-                    )}
-                  </div>
                 </div>
 
                 {/* Thumbnails */}
@@ -219,17 +207,6 @@ export const WatchDetailModal: React.FC = () => {
                     ))}
                   </div>
                 )}
-
-                {/* Escrow & Buyer Protection Guarantee Banner */}
-                <div className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD5] space-y-2 shadow-2xs">
-                  <div className="flex items-center gap-2 text-[#967139] font-serif font-bold text-xs">
-                    <Lock className="w-4 h-4 text-[#967139]" />
-                    <span>Chronos Certified Escrow & Watchmaker Inspection</span>
-                  </div>
-                  <p className="text-xs text-[#57534E] leading-relaxed">
-                    Payment is held in secure third-party escrow. The timepiece undergoes physical authentication and multi-point timing analysis by certified master watchmakers before funds are released to the seller.
-                  </p>
-                </div>
               </div>
 
               {/* Right Column: Details, Specs, Seller & CTAs */}
@@ -507,10 +484,10 @@ export const WatchDetailModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Description & Provenance */}
+            {/* More Description */}
             <div className="border-t border-[#E5DFD5] pt-6 space-y-4">
               <h3 className="text-sm font-serif font-bold uppercase tracking-wider text-[#1C1917]">
-                Collector Description & Provenance
+                More Description
               </h3>
               <p className="text-xs text-[#57534E] leading-relaxed whitespace-pre-line bg-[#FFFFFF] p-4 rounded-2xl border border-[#E5DFD5]">
                 {selectedWatch.description}
