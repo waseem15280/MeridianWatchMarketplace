@@ -66,10 +66,16 @@ export const SellerConnectChatModal: React.FC = () => {
       }
 
       // 2. Check backend for existing chat history between this buyer & seller for this watch
+      const authToken = localStorage.getItem('chronos_auth_token') || '';
+      const authHeaders: Record<string, string> = authToken
+        ? { Authorization: `Bearer ${authToken}` }
+        : {};
+
       let backendMessages: ChatMessage[] = [];
       try {
         const res = await fetch(
-          `/api/chat/messages?conversationId=${encodeURIComponent(conversationId)}`
+          `/api/chat/messages?conversationId=${encodeURIComponent(conversationId)}`,
+          { headers: authHeaders }
         );
         if (res.ok) {
           backendMessages = await res.json();
@@ -99,7 +105,7 @@ export const SellerConnectChatModal: React.FC = () => {
         if (missingOnBackend.length > 0) {
           fetch('/api/chat/messages/sync', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authHeaders },
             body: JSON.stringify(missingOnBackend)
           }).catch(() => {});
         }
@@ -134,7 +140,8 @@ export const SellerConnectChatModal: React.FC = () => {
       const connection = new signalR.HubConnectionBuilder()
         .withUrl(hubUrl, {
           skipNegotiation: false,
-          transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling
+          transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling,
+          accessTokenFactory: () => localStorage.getItem('chronos_auth_token') || ''
         })
         .withAutomaticReconnect()
         .build();
@@ -174,7 +181,7 @@ export const SellerConnectChatModal: React.FC = () => {
             try {
               fetch('/api/chat/messages', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...authHeaders },
                 body: JSON.stringify(initialToDispatch)
               }).catch(() => {});
             } catch {}
@@ -279,9 +286,13 @@ export const SellerConnectChatModal: React.FC = () => {
 
     // Also persist via REST endpoint if available
     try {
+      const authToken = localStorage.getItem('chronos_auth_token') || '';
       fetch('/api/chat/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+        },
         body: JSON.stringify(newMsg)
       }).catch(() => {});
     } catch {}

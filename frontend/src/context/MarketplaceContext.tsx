@@ -511,6 +511,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [chatWatch, setChatWatch] = useState<WatchListing | null>(null);
 
   const openSellerChat = (watch: WatchListing) => {
+    if (!isLoggedIn) {
+      promptLogin('Please log in to chat with the seller.');
+      return;
+    }
     setChatWatch(watch);
     setIsSellerChatOpen(true);
   };

@@ -47,7 +47,7 @@ export default function App() {
   const [isSelectingPersona, setIsSelectingPersona] = useState(false);
 
   // Login Form State
-  const [usernameInput, setUsernameInput] = useState('Username or Email');
+  const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [serverUrlInput, setServerUrlInput] = useState(signalRService.getServerUrl());
   const [showServerConfig, setShowServerConfig] = useState(false);
@@ -1411,7 +1411,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FAF8F5',
-    paddingTop: Platform.OS === 'android' ? 25 : 0
+    paddingTop: Platform.OS === 'android' ? 25 : 0,
+    paddingBottom: Platform.OS === 'android' ? 48 : 0
   },
 
   // Login Styles
