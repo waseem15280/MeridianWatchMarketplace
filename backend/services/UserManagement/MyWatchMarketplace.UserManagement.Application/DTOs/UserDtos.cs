@@ -36,7 +36,8 @@ public record UserAccountDto(
 
 public record LoginRequest(
     string UsernameOrEmail,
-    string Password
+    string Password,
+    bool IsMobileApp = false
 );
 
 public record LoginResponse(

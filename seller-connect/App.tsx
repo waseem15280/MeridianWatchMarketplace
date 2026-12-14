@@ -45,6 +45,7 @@ export default function App() {
   const [sellerAccounts, setSellerAccounts] = useState<UserAccount[]>([]);
   const [activeSeller, setActiveSeller] = useState<UserAccount | null>(null);
   const [isSelectingPersona, setIsSelectingPersona] = useState(false);
+  const [isRestoringSession, setIsRestoringSession] = useState(true);
 
   // Login Form State
   const [usernameInput, setUsernameInput] = useState('');
@@ -115,6 +116,43 @@ export default function App() {
     conversationsRef.current = conversations;
   }, [conversations]);
 
+  // Restore persisted seller login session on mobile app launch (not on web browser)
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      setIsRestoringSession(false);
+      return;
+    }
+    let mounted = true;
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem('seller_auth_session');
+        if (raw && mounted) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.token && parsed?.login && Array.isArray(parsed?.sellerAccounts) && parsed.sellerAccounts.length > 0) {
+            if (parsed.serverUrl) {
+              signalRService.setServerUrl(parsed.serverUrl);
+              setServerUrlInput(parsed.serverUrl);
+            }
+            signalRService.setAccessToken(parsed.token);
+            setLoggedInUser(parsed.login);
+            setSellerAccounts(parsed.sellerAccounts);
+            const matchedSeller =
+              parsed.sellerAccounts.find((s: UserAccount) => s.id === parsed.activeSellerId) ||
+              parsed.sellerAccounts[0];
+            setActiveSeller(matchedSeller);
+          }
+        }
+      } catch (e) {
+        console.warn('Session restore note:', e);
+      } finally {
+        if (mounted) setIsRestoringSession(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   // Request OS notification permissions & handle tapping a system notification
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -132,6 +170,9 @@ export default function App() {
           await Notifications.setNotificationChannelAsync('seller-inquiries', {
             name: 'Buyer Inquiries',
             importance: Notifications.AndroidImportance.MAX,
+            sound: 'default',
+            enableVibrate: true,
+            showBadge: true,
             vibrationPattern: [0, 250, 250, 250],
             lightColor: '#C5A880'
           });
@@ -164,7 +205,7 @@ export default function App() {
           data: { conversationId: notif.conversationId },
           sound: true
         },
-        trigger: null
+        trigger: Platform.OS === 'android' ? { channelId: 'seller-inquiries' } : null
       });
     } catch (e) {
       console.warn('Local notification schedule note:', e);
@@ -207,14 +248,29 @@ export default function App() {
       setSellerAccounts(sellers);
 
       // If user has multiple seller personas, prompt persona selection; otherwise pick the first
+      let chosenSeller: UserAccount;
       if (sellers.length > 1) {
         setIsSelectingPersona(true);
-        // Default to active or first
-        const defaultSeller = sellers.find((s) => s.id === resp.activeAccountId) || sellers[0];
-        setActiveSeller(defaultSeller);
+        chosenSeller = sellers.find((s) => s.id === resp.activeAccountId) || sellers[0];
+        setActiveSeller(chosenSeller);
       } else {
-        setActiveSeller(sellers[0]);
+        chosenSeller = sellers[0];
+        setActiveSeller(chosenSeller);
         setIsSelectingPersona(false);
+      }
+
+      // Persist session on mobile only so seller does not have to log in on every app start
+      if (Platform.OS !== 'web') {
+        AsyncStorage.setItem(
+          'seller_auth_session',
+          JSON.stringify({
+            token: resp.token,
+            login: resp.login,
+            sellerAccounts: sellers,
+            activeSellerId: chosenSeller.id,
+            serverUrl: signalRService.getServerUrl()
+          })
+        ).catch(() => {});
       }
     } catch (err: any) {
       console.warn('Login error:', err);
@@ -228,6 +284,7 @@ export default function App() {
   const handleLogout = () => {
     signalRService.stopConnection();
     signalRService.clearAccessToken();
+    AsyncStorage.removeItem('seller_auth_session').catch(() => {});
     historyLoadedForSellerRef.current = null;
     setLoggedInUser(null);
     setSellerAccounts([]);
@@ -252,6 +309,18 @@ export default function App() {
     setIsSelectingPersona(false);
     setActiveConversation(null);
     activeConversationRef.current = null;
+    if (Platform.OS !== 'web') {
+      AsyncStorage.getItem('seller_auth_session')
+        .then((raw) => {
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          AsyncStorage.setItem(
+            'seller_auth_session',
+            JSON.stringify({ ...parsed, activeSellerId: seller.id })
+          ).catch(() => {});
+        })
+        .catch(() => {});
+    }
   };
 
   // Persist conversations & messages locally so seller history survives restarts/logouts
@@ -755,6 +824,18 @@ export default function App() {
       }
     ]);
   };
+
+  if (isRestoringSession) {
+    return (
+      <SafeAreaView style={styles.loginContainer}>
+        <StatusBar style="dark" />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+          <ActivityIndicator size="large" color="#967139" />
+          <Text style={{ color: '#57534E', fontSize: 13 }}>Restoring Seller Connect session...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   // ==========================================
   // VIEW 1: LOGIN SCREEN (User is required to login first)

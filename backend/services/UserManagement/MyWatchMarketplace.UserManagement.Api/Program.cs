@@ -121,7 +121,7 @@ userApi.MapPost("/login", async (LoginRequest request, UserManagementDbContext d
     var activeAccountId = activeAccount?.Id ?? 0;
 
     var response = new LoginResponse(
-        Token: GenerateJwtToken(login, activeAccountId, builder.Configuration),
+        Token: GenerateJwtToken(login, activeAccountId, builder.Configuration, request.IsMobileApp),
         Login: ToLoginDto(login),
         Accounts: accountDtos,
         ActiveAccountId: activeAccountId
@@ -166,7 +166,7 @@ userApi.MapPost("/validate", async (LoginRequest request, UserManagementDbContex
     var activeAccountId = activeAccount?.Id ?? 0;
 
     var response = new LoginResponse(
-        Token: GenerateJwtToken(login, activeAccountId, builder.Configuration),
+        Token: GenerateJwtToken(login, activeAccountId, builder.Configuration, request.IsMobileApp),
         Login: ToLoginDto(login),
         Accounts: accountDtos,
         ActiveAccountId: activeAccountId
@@ -886,7 +886,7 @@ static UserLoginDto ToLoginDto(UserLogin l) => new(
     l.Accounts?.Select(ToAccountDto).ToList()
 );
 
-static string GenerateJwtToken(UserLogin login, int activeAccountId, IConfiguration configuration)
+static string GenerateJwtToken(UserLogin login, int activeAccountId, IConfiguration configuration, bool isMobileApp = false)
 {
     var key = configuration["Jwt:Key"];
     var issuer = configuration["Jwt:Issuer"];
@@ -917,7 +917,7 @@ static string GenerateJwtToken(UserLogin login, int activeAccountId, IConfigurat
         audience,
         claims,
         notBefore: DateTime.UtcNow,
-        expires: DateTime.UtcNow.AddHours(8),
+        expires: isMobileApp ? DateTime.UtcNow.AddDays(30) : DateTime.UtcNow.AddHours(8),
         signingCredentials: credentials);
 
     return new JwtSecurityTokenHandler().WriteToken(token);

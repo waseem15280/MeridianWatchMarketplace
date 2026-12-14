@@ -1,6 +1,6 @@
 import * as signalR from '@microsoft/signalr';
 import Constants from 'expo-constants';
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import {
   ChatMessage,
   ChatConversation,
@@ -82,7 +82,11 @@ export class SignalRService {
     const res = await fetch(`${this.serverUrl}/api/users/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usernameOrEmail, password })
+      body: JSON.stringify({
+        usernameOrEmail,
+        password,
+        isMobileApp: Platform.OS !== 'web'
+      })
     });
 
     if (!res.ok) {
@@ -235,6 +239,14 @@ export class SignalRService {
       this.hubConnection.stop().catch(() => {});
       this.hubConnection = null;
     }
+  }
+
+  public setAccessToken(token: string | null): void {
+    this.accessToken = token;
+  }
+
+  public getAccessToken(): string | null {
+    return this.accessToken;
   }
 
   public clearAccessToken(): void {
