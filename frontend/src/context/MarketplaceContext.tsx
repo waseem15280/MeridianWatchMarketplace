@@ -338,6 +338,26 @@ const DEFAULT_FILTERS: FilterOptions = {
 };
 
 const ROLES_STORAGE_KEY = 'thc_dynamic_roles_v1';
+const THC_CACHE_VERSION = '2026.12.13.1';
+const THC_CACHE_VERSION_KEY = 'thc_cache_version';
+
+const clearStaleBusinessCachesIfNeeded = () => {
+  try {
+    if (localStorage.getItem(THC_CACHE_VERSION_KEY) === THC_CACHE_VERSION) return;
+    const volatileKeys = [
+      'chronos_listings',
+      'chronos_collection',
+      'chronos_reviews',
+      'chronos_orders',
+      'chronos_service_requests',
+      'chronos_seller_requests',
+      'chronos_seller_notifications'
+    ];
+    volatileKeys.forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(THC_CACHE_VERSION_KEY, THC_CACHE_VERSION);
+  } catch {}
+};
+clearStaleBusinessCachesIfNeeded();
 
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
 
@@ -422,15 +442,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('explore');
 
-  const [listings, setListings] = useState<WatchListing[]>(() => {
-    const saved = localStorage.getItem('chronos_listings');
-    return saved ? JSON.parse(saved).map(sanitizeListing) : [];
-  });
+  const [listings, setListings] = useState<WatchListing[]>([]);
 
-  const [collection, setCollection] = useState<CollectionWatch[]>(() => {
-    const saved = localStorage.getItem('chronos_collection');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [collection, setCollection] = useState<CollectionWatch[]>([]);
 
   const [wishlist, setWishlist] = useState<number[]>(() => {
     // Clean up deprecated global key to avoid cross-user leakage
@@ -459,26 +473,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [wishlistAvailableIds, setWishlistAvailableIds] = useState<number[]>([]);
   const [highlightedWishlistIds, setHighlightedWishlistIds] = useState<number[]>([]);
 
-  const [reviews, setReviews] = useState<SellerReview[]>(() => {
-    const saved = localStorage.getItem('chronos_reviews');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [reviews, setReviews] = useState<SellerReview[]>([]);
 
-  const [orders, setOrders] = useState<OrderTransaction[]>(() => {
-    const saved = localStorage.getItem('chronos_orders');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [orders, setOrders] = useState<OrderTransaction[]>([]);
 
-  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>(() => {
-    const saved = localStorage.getItem('chronos_service_requests');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {}
-    }
-    return [];
-  });
+  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
 
   const [compareList, setCompareList] = useState<number[]>([]);
   const [filters, setFilters] = useState<FilterOptions>(DEFAULT_FILTERS);
@@ -574,16 +573,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // ================= SELLER ONBOARDING & VERIFICATION STATE =================
-  const [sellerOnboardingRequests, setSellerOnboardingRequests] = useState<SellerOnboardingRequest[]>(() => {
-    const saved = localStorage.getItem('chronos_seller_requests');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {}
-    }
-    return [];
-  });
+  const [sellerOnboardingRequests, setSellerOnboardingRequests] = useState<SellerOnboardingRequest[]>([]);
 
   const [sellerNotifications, setSellerNotifications] = useState<SellerDecisionNotification[]>(() => {
     const saved = localStorage.getItem('chronos_seller_notifications');
@@ -812,12 +802,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   useEffect(() => {
     refreshData();
+    let lastRefreshAt = Date.now();
 
     // Background health check & auto-reconnect every 15 seconds
     const intervalId = setInterval(async () => {
       const isHealthy = await checkGatewayHealth();
       setIsGatewayConnected((prev) => {
         if (!prev && isHealthy) {
+          lastRefreshAt = Date.now();
           refreshData();
         }
         return isHealthy;
@@ -825,23 +817,25 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }, 15000);
 
     const handleFocusOrOnline = () => {
+      if (document.visibilityState === 'hidden') return;
       checkGatewayHealth().then((isHealthy) => {
-        setIsGatewayConnected((prev) => {
-          if (!prev && isHealthy) {
-            refreshData();
-          }
-          return isHealthy;
-        });
+        setIsGatewayConnected(isHealthy);
+        if (isHealthy && Date.now() - lastRefreshAt > 30000) {
+          lastRefreshAt = Date.now();
+          refreshData();
+        }
       });
     };
 
     window.addEventListener('focus', handleFocusOrOnline);
     window.addEventListener('online', handleFocusOrOnline);
+    document.addEventListener('visibilitychange', handleFocusOrOnline);
 
     return () => {
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocusOrOnline);
       window.removeEventListener('online', handleFocusOrOnline);
+      document.removeEventListener('visibilitychange', handleFocusOrOnline);
     };
   }, []);
 
