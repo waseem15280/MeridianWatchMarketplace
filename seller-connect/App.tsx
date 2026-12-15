@@ -167,7 +167,7 @@ export default function App() {
         }
         // Custom notification channels are only needed in standalone/dev-client builds (Expo Go throws NPE on SDK 58 Android)
         if (Platform.OS === 'android' && !isExpoGo) {
-          await Notifications.setNotificationChannelAsync('seller-inquiries', {
+          await Notifications.setNotificationChannelAsync('seller-inquiries-v2', {
             name: 'Buyer Inquiries',
             importance: Notifications.AndroidImportance.MAX,
             sound: 'default',
@@ -205,7 +205,7 @@ export default function App() {
           data: { conversationId: notif.conversationId },
           sound: true
         },
-        trigger: Platform.OS === 'android' ? { channelId: 'seller-inquiries' } : null
+        trigger: Platform.OS === 'android' ? { channelId: 'seller-inquiries-v2' } : null
       });
     } catch (e) {
       console.warn('Local notification schedule note:', e);
@@ -1439,6 +1439,41 @@ export default function App() {
                   ))}
                 </View>
               )}
+
+              {/* Test Notification Button */}
+              <TouchableOpacity
+                style={[styles.switchPersonaBtn, { alignSelf: 'stretch', paddingVertical: 12, alignItems: 'center' }]}
+                onPress={async () => {
+                  try {
+                    const perm = await Notifications.getPermissionsAsync();
+                    if (perm.status !== 'granted') {
+                      const req = await Notifications.requestPermissionsAsync();
+                      if (req.status !== 'granted') {
+                        Alert.alert('Permission Denied', 'Please enable notifications for Seller Connect in Android Settings.');
+                        return;
+                      }
+                    }
+                    await triggerMobileNotification({
+                      id: `test-${Date.now()}`,
+                      conversationId: conversations[0]?.id || '',
+                      listingId: 0,
+                      watchBrand: 'THC',
+                      watchModel: 'Seller Connect',
+                      watchImage: '',
+                      price: 0,
+                      buyerId: 0,
+                      buyerName: 'Test Alert',
+                      messageText: 'Mobile notifications are working properly.',
+                      timestamp: new Date().toISOString(),
+                      isRead: false
+                    });
+                  } catch (err: any) {
+                    Alert.alert('Notification Error', err?.message || 'Failed to schedule notification.');
+                  }
+                }}
+              >
+                <Text style={styles.switchPersonaBtnText}>🔔 Test Mobile Notification</Text>
+              </TouchableOpacity>
 
               {/* Logout Button */}
               <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>

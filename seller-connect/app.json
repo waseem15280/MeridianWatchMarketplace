@@ -32,6 +32,14 @@
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
     },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#1C1917"
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "b5a303e2-ec9a-4478-a156-be7cf8c350a1"
