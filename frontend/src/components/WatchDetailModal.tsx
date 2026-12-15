@@ -464,17 +464,17 @@ export const WatchDetailModal: React.FC = () => {
 
                 <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E5DFD5]">
                   <div className="text-[#78716C] text-[11px] uppercase">Caliber</div>
-                  <div className="font-semibold text-[#1C1917] mt-0.5 font-mono">{selectedWatch.caliber || 'In-House'}</div>
+                  <div className="font-semibold text-[#1C1917] mt-0.5 font-mono">{selectedWatch.caliber || 'N/A'}</div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E5DFD5]">
                   <div className="text-[#78716C] text-[11px] uppercase">Power Reserve</div>
-                  <div className="font-semibold text-[#1C1917] mt-0.5">{selectedWatch.powerReserve || '48-72 Hours'}</div>
+                  <div className="font-semibold text-[#1C1917] mt-0.5">{selectedWatch.powerReserve || 'N/A'}</div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E5DFD5]">
                   <div className="text-[#78716C] text-[11px] uppercase">Water Resistance</div>
-                  <div className="font-semibold text-[#1C1917] mt-0.5">{selectedWatch.waterResistance || '100m'}</div>
+                  <div className="font-semibold text-[#1C1917] mt-0.5">{selectedWatch.waterResistance || 'unknown'}</div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E5DFD5]">
