@@ -62,6 +62,13 @@ export async function request<T>(endpoint: string, options: RequestInit = {}): P
     const rawText = await response.text();
 
     if (!response.ok) {
+      if (response.status === 401 && typeof localStorage !== 'undefined' && localStorage.getItem('chronos_auth_token')) {
+        localStorage.removeItem('chronos_auth_token');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('thc-auth-expired'));
+        }
+      }
+
       let errorData: any = null;
       if (rawText && rawText.trim()) {
         try {

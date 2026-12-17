@@ -67,7 +67,15 @@ app.UseAuthentication();
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value ?? "";
+    var isPublicRead =
+        HttpMethods.IsGet(context.Request.Method) && (
+            path.StartsWith("/api/marketplace/listings", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/api/seller-hub/profiles", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWith("/api/seller-hub/reviews", StringComparison.OrdinalIgnoreCase)
+        );
+
     var isPublic =
+        isPublicRead ||
         path.Equals("/", StringComparison.OrdinalIgnoreCase) ||
         path.Equals("/health", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/api/users/login", StringComparison.OrdinalIgnoreCase) ||

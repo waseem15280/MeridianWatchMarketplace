@@ -831,11 +831,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     window.addEventListener('online', handleFocusOrOnline);
     document.addEventListener('visibilitychange', handleFocusOrOnline);
 
+    const handleAuthExpired = () => {
+      logoutUser();
+    };
+    window.addEventListener('thc-auth-expired', handleAuthExpired);
+
     return () => {
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocusOrOnline);
       window.removeEventListener('online', handleFocusOrOnline);
       document.removeEventListener('visibilitychange', handleFocusOrOnline);
+      window.removeEventListener('thc-auth-expired', handleAuthExpired);
     };
   }, []);
 
