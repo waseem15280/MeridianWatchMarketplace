@@ -249,6 +249,36 @@ export class SignalRService {
     return this.accessToken;
   }
 
+  public async registerPushToken(
+    sellerId: number,
+    expoPushToken: string,
+    platform: string
+  ): Promise<void> {
+    try {
+      await fetch(`${this.serverUrl}/api/chat/push-tokens`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ sellerId, expoPushToken, platform }),
+      });
+    } catch (e) {
+      console.warn('Error registering Expo push token:', e);
+    }
+  }
+
+  public async unregisterPushToken(sellerId: number, expoPushToken: string): Promise<void> {
+    try {
+      await fetch(
+        `${this.serverUrl}/api/chat/push-tokens?sellerId=${sellerId}&expoPushToken=${encodeURIComponent(expoPushToken)}`,
+        {
+          method: 'DELETE',
+          headers: this.getAuthHeaders(),
+        }
+      );
+    } catch (e) {
+      console.warn('Error unregistering Expo push token:', e);
+    }
+  }
+
   public clearAccessToken(): void {
     this.accessToken = null;
   }

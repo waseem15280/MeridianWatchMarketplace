@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.SignalR;
 using MyWatchMarketplace.Contracts.DTOs;
 using MyWatchMarketplace.SellerHub.Api.Hubs;
 using MyWatchMarketplace.SellerHub.Api.Services;
+using MyWatchMarketplace.SellerHub.Application.Common.Interfaces;
 using MyWatchMarketplace.SellerHub.Application.DTOs;
 using MyWatchMarketplace.SellerHub.Domain.Common;
 using MyWatchMarketplace.SellerHub.Domain.Entities;
@@ -13,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
+builder.Services.AddHttpClient<ExpoPushService>();
 builder.Services.AddSellerHubInfrastructureServices(builder.Configuration);
 
 builder.Services.AddCors(options =>
@@ -219,7 +221,7 @@ app.MapHub<ChatHub>("/hubs/chat");
 
 var chatApi = app.MapGroup("/api/chat");
 
-chatApi.MapPost("/messages", async (ChatMessageDto message, IHubContext<ChatHub> hubContext) =>
+chatApi.MapPost("/messages", async (ChatMessageDto message, IHubContext<ChatHub> hubContext, ExpoPushService expoPushService) =>
 {
     ChatStore.AddMessage(message);
 
@@ -242,9 +244,64 @@ chatApi.MapPost("/messages", async (ChatMessageDto message, IHubContext<ChatHub>
             IsRead: false
         );
         await hubContext.Clients.Group($"seller-{message.SellerId}").SendAsync("NewInquiryAlert", notif);
+        _ = expoPushService.SendBuyerInquiryPushAsync(message);
     }
 
     return Results.Ok(message);
+});
+
+chatApi.MapPost("/push-tokens", async (PushTokenRegistrationDto dto, ISellerHubDbContext db, CancellationToken ct) =>
+{
+    if (dto.SellerId <= 0 || string.IsNullOrWhiteSpace(dto.ExpoPushToken))
+    {
+        return Results.BadRequest(new { error = "SellerId and ExpoPushToken are required." });
+    }
+
+    var tokenValue = dto.ExpoPushToken.Trim();
+    var platform = string.IsNullOrWhiteSpace(dto.Platform) ? "android" : dto.Platform.Trim();
+
+    var existing = await db.SellerPushTokens
+        .FirstOrDefaultAsync(t => t.SellerId == dto.SellerId && t.ExpoPushToken == tokenValue, ct);
+
+    if (existing is null)
+    {
+        db.SellerPushTokens.Add(new SellerPushToken
+        {
+            SellerId = dto.SellerId,
+            ExpoPushToken = tokenValue,
+            Platform = platform,
+            UpdatedAt = DateTimeOffset.UtcNow
+        });
+    }
+    else
+    {
+        existing.Platform = platform;
+        existing.UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    await db.SaveChangesAsync(ct);
+    return Results.Ok(new { registered = true });
+});
+
+chatApi.MapDelete("/push-tokens", async (int sellerId, string expoPushToken, ISellerHubDbContext db, CancellationToken ct) =>
+{
+    if (sellerId <= 0 || string.IsNullOrWhiteSpace(expoPushToken))
+    {
+        return Results.BadRequest(new { error = "sellerId and expoPushToken are required." });
+    }
+
+    var tokenValue = expoPushToken.Trim();
+    var existing = await db.SellerPushTokens
+        .Where(t => t.SellerId == sellerId && t.ExpoPushToken == tokenValue)
+        .ToListAsync(ct);
+
+    if (existing.Count > 0)
+    {
+        db.SellerPushTokens.RemoveRange(existing);
+        await db.SaveChangesAsync(ct);
+    }
+
+    return Results.Ok(new { removed = existing.Count });
 });
 
 chatApi.MapGet("/messages", (string? conversationId, int? listingId, int? buyerId) =>
@@ -296,3 +353,5 @@ chatApi.MapPost("/conversations/delete", (List<string> conversationIds) =>
 });
 
 app.Run();
+
+public record PushTokenRegistrationDto(int SellerId, string ExpoPushToken, string? Platform);

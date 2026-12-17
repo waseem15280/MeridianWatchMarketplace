@@ -29,14 +29,21 @@ import {
 import { signalRService } from './src/services/signalrService';
 
 // Configure native mobile notifications so they behave like standard OS app notifications
+let currentOpenConversationId: string | null = null;
+
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true
-  })
+  handleNotification: async (notification) => {
+    const convId = notification.request.content.data?.conversationId;
+    const isViewingSameChat =
+      typeof convId === 'string' && currentOpenConversationId === convId;
+    return {
+      shouldShowAlert: !isViewingSameChat,
+      shouldShowBanner: !isViewingSameChat,
+      shouldShowList: !isViewingSameChat,
+      shouldPlaySound: !isViewingSameChat,
+      shouldSetBadge: !isViewingSameChat
+    };
+  }
 });
 
 export default function App() {
@@ -59,6 +66,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'inquiries' | 'profile'>('inquiries');
   const [activeConversation, setActiveConversation] = useState<ChatConversation | null>(null);
   const activeConversationRef = useRef<ChatConversation | null>(null);
+  const expoPushTokenRef = useRef<string | null>(null);
 
   // Conversations & Messages State (filtered specifically for activeSeller)
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
@@ -110,7 +118,44 @@ export default function App() {
   // Keep refs synced with latest state for SignalR & notification callbacks
   useEffect(() => {
     activeConversationRef.current = activeConversation;
+    currentOpenConversationId = activeConversation?.id ?? null;
   }, [activeConversation]);
+
+  // Register Expo Push Token with SellerHub when seller is active on native builds
+  useEffect(() => {
+    if (!activeSeller) return;
+    if (Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        let { status } = await Notifications.getPermissionsAsync();
+        if (status !== 'granted') {
+          const req = await Notifications.requestPermissionsAsync();
+          status = req.status;
+        }
+        if (status !== 'granted' || cancelled) return;
+
+        const projectId =
+          Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+        const tokenResponse = await Notifications.getExpoPushTokenAsync(
+          projectId ? { projectId } : undefined
+        );
+        if (cancelled || !tokenResponse?.data) return;
+
+        expoPushTokenRef.current = tokenResponse.data;
+        await signalRService.registerPushToken(activeSeller.id, tokenResponse.data, Platform.OS);
+      } catch (err) {
+        console.warn('Expo push token registration failed:', err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSeller?.id]);
 
   useEffect(() => {
     conversationsRef.current = conversations;
@@ -282,6 +327,12 @@ export default function App() {
 
   // Handle Logout
   const handleLogout = () => {
+    if (activeSeller?.id && expoPushTokenRef.current) {
+      signalRService
+        .unregisterPushToken(activeSeller.id, expoPushTokenRef.current)
+        .catch(() => {});
+      expoPushTokenRef.current = null;
+    }
     signalRService.stopConnection();
     signalRService.clearAccessToken();
     AsyncStorage.removeItem('seller_auth_session').catch(() => {});
@@ -291,6 +342,7 @@ export default function App() {
     setActiveSeller(null);
     setActiveConversation(null);
     activeConversationRef.current = null;
+    currentOpenConversationId = null;
     setConversations([]);
     setMessages({});
     setActivePushBanner(null);

@@ -9,6 +9,8 @@ public interface ISellerHubDbContext
 
     DbSet<SellerReview> SellerReviews { get; }
 
+    DbSet<SellerPushToken> SellerPushTokens { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 

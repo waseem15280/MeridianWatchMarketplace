@@ -17,6 +17,8 @@ public class SellerHubDbContext : DbContext, ISellerHubDbContext
 
     public DbSet<SellerReview> SellerReviews => Set<SellerReview>();
 
+    public DbSet<SellerPushToken> SellerPushTokens => Set<SellerPushToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

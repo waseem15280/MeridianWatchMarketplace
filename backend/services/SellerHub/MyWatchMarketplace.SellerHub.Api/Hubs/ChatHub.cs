@@ -1,10 +1,17 @@
 using Microsoft.AspNetCore.SignalR;
+using MyWatchMarketplace.SellerHub.Api.Services;
 using MyWatchMarketplace.SellerHub.Application.DTOs;
 
 namespace MyWatchMarketplace.SellerHub.Api.Hubs;
 
 public class ChatHub : Hub
 {
+    private readonly ExpoPushService _expoPushService;
+
+    public ChatHub(ExpoPushService expoPushService)
+    {
+        _expoPushService = expoPushService;
+    }
     public async Task JoinConversation(string conversationId)
     {
         await Groups.AddToGroupAsync(Context.ConnectionId, conversationId);
@@ -43,6 +50,7 @@ public class ChatHub : Hub
                 IsRead: false
             );
             await Clients.Group($"seller-{message.SellerId}").SendAsync("NewInquiryAlert", notif);
+            _ = _expoPushService.SendBuyerInquiryPushAsync(message);
         }
     }
 }
