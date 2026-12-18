@@ -18,7 +18,6 @@
     "android": {
       "package": "com.thc.sellerconnect",
       "versionCode": 2,
-      "googleServicesFile": "$GOOGLE_SERVICES_JSON",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1C1917"
