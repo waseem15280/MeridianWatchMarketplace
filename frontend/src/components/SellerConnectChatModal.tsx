@@ -298,35 +298,6 @@ export const SellerConnectChatModal: React.FC = () => {
     } catch {}
   };
 
-  // Helper for testing seller reply directly
-  const handleSimulateSellerReply = (replyText: string) => {
-    const sellerReply: ChatMessage = {
-      id: `msg-${Date.now()}-seller`,
-      conversationId,
-      listingId: Number(chatWatch.id),
-      buyerId: Number(currentUser.id || 0),
-      buyerName: currentUser.name || 'Interested Buyer',
-      sellerId: Number(chatWatch.sellerId),
-      sellerName: chatWatch.sellerName,
-      sender: 'seller',
-      text: replyText,
-      createdAt: new Date().toISOString(),
-      isRead: true
-    };
-
-    setMessages((prev) => {
-      const updated = [...prev, sellerReply];
-      try {
-        localStorage.setItem(`chat_${conversationId}`, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-
-    if (hubConnectionRef.current && hubConnectionRef.current.state === signalR.HubConnectionState.Connected) {
-      hubConnectionRef.current.invoke('SendMessage', sellerReply).catch(() => {});
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs"
@@ -473,30 +444,6 @@ export const SellerConnectChatModal: React.FC = () => {
             );
           })}
           <div ref={messagesEndRef} />
-        </div>
-
-        {/* Quick Simulator Bar for dev/testing seller replies */}
-        <div className="px-4 py-1.5 bg-[#EDE8E0]/70 border-t border-[#E5DFD5] flex items-center justify-between text-[11px]">
-          <span className="text-[10px] text-[#78716C] flex items-center gap-1">
-            <Smartphone className="w-3 h-3 text-[#967139]" />
-            <span>Simulate Mobile Seller Response:</span>
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleSimulateSellerReply('Yes, it is in mint condition with full box and papers. Ready to ship!')}
-              className="text-[10px] bg-white hover:bg-gray-50 border border-[#D8D0C5] px-2 py-0.5 rounded text-[#1C1917] font-medium"
-            >
-              "Available & Mint"
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSimulateSellerReply('I can do a live video inspection on WhatsApp or Telegram if you want.')}
-              className="text-[10px] bg-white hover:bg-gray-50 border border-[#D8D0C5] px-2 py-0.5 rounded text-[#1C1917] font-medium"
-            >
-              "Video Call"
-            </button>
-          </div>
         </div>
 
         {/* Input Bar */}

@@ -110,6 +110,7 @@ export default function App() {
   const [replyText, setReplyText] = useState('');
   const [isSignalRConnected, setIsSignalRConnected] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [pushStatus, setPushStatus] = useState<string>('Pending');
   const scrollViewRef = useRef<any>(null);
 
   // Unread Counts
@@ -125,30 +126,50 @@ export default function App() {
   useEffect(() => {
     if (!activeSeller) return;
     if (Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+      setPushStatus('Skipped (Web / Expo Go)');
       return;
     }
 
     let cancelled = false;
     (async () => {
       try {
+        setPushStatus('Checking permission...');
         let { status } = await Notifications.getPermissionsAsync();
         if (status !== 'granted') {
           const req = await Notifications.requestPermissionsAsync();
           status = req.status;
         }
-        if (status !== 'granted' || cancelled) return;
+        if (status !== 'granted' || cancelled) {
+          if (!cancelled) setPushStatus('Permission denied');
+          return;
+        }
 
         const projectId =
-          Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-        const tokenResponse = await Notifications.getExpoPushTokenAsync(
-          projectId ? { projectId } : undefined
-        );
+          Constants.expoConfig?.extra?.eas?.projectId ??
+          Constants.easConfig?.projectId ??
+          'b5a303e2-ec9a-4478-a156-be7cf8c350a1';
+        setPushStatus('Fetching Expo token...');
+        const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
         if (cancelled || !tokenResponse?.data) return;
 
         expoPushTokenRef.current = tokenResponse.data;
-        await signalRService.registerPushToken(activeSeller.id, tokenResponse.data, Platform.OS);
-      } catch (err) {
+        const result = await signalRService.registerPushToken(
+          activeSeller.id,
+          tokenResponse.data,
+          Platform.OS
+        );
+        if (!cancelled) {
+          setPushStatus(
+            result.ok
+              ? `Registered (${tokenResponse.data.slice(0, 26)}...)`
+              : `Server error (${result.status ?? 'net'}): ${result.error}`
+          );
+        }
+      } catch (err: any) {
         console.warn('Expo push token registration failed:', err);
+        if (!cancelled) {
+          setPushStatus(`Error: ${err?.message || String(err)}`);
+        }
       }
     })();
 
@@ -1526,6 +1547,9 @@ export default function App() {
               >
                 <Text style={styles.switchPersonaBtnText}>🔔 Test Mobile Notification</Text>
               </TouchableOpacity>
+              <Text style={{ fontSize: 11, color: '#78716C', textAlign: 'center', marginTop: 6 }}>
+                Push Status: {pushStatus}
+              </Text>
 
               {/* Logout Button */}
               <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>

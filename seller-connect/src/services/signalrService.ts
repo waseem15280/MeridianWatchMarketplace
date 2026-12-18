@@ -253,15 +253,21 @@ export class SignalRService {
     sellerId: number,
     expoPushToken: string,
     platform: string
-  ): Promise<void> {
+  ): Promise<{ ok: boolean; status?: number; error?: string }> {
     try {
-      await fetch(`${this.serverUrl}/api/chat/push-tokens`, {
+      const res = await fetch(`${this.serverUrl}/api/chat/push-tokens`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
         body: JSON.stringify({ sellerId, expoPushToken, platform }),
       });
-    } catch (e) {
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        return { ok: false, status: res.status, error: text || `HTTP ${res.status}` };
+      }
+      return { ok: true, status: res.status };
+    } catch (e: any) {
       console.warn('Error registering Expo push token:', e);
+      return { ok: false, error: e?.message || 'Network error' };
     }
   }
 
