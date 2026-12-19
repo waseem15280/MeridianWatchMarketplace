@@ -257,7 +257,10 @@ export class SignalRService {
     try {
       const res = await fetch(`${this.serverUrl}/api/chat/push-tokens`, {
         method: 'POST',
-        headers: this.getAuthHeaders(),
+        headers: {
+          ...this.getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ sellerId, expoPushToken, platform }),
       });
       if (!res.ok) {

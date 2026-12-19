@@ -242,8 +242,7 @@ export const WatchDetailModal: React.FC = () => {
                 </div>
 
                 {/* Main Action CTAs */}
-                {isFeatureEnabled('ordersAndOffers') && (
-                  <div className="space-y-2.5">
+                <div className="space-y-2.5">
                     {(() => {
                       const isAvailable = selectedWatch.status === 'available';
                       const statusLabel = selectedWatch.status === 'coming_soon' ? 'Coming Soon' : 'Sold';
@@ -262,7 +261,7 @@ export const WatchDetailModal: React.FC = () => {
 
                       return (
                         <div className="grid grid-cols-2 gap-3">
-                          {isSellerKycDone ? (
+                          {isSellerKycDone && isFeatureEnabled('ordersAndOffers') ? (
                             <button
                               id="detail-buy-now-btn"
                               disabled={!isAvailable}
@@ -320,8 +319,7 @@ export const WatchDetailModal: React.FC = () => {
                         </div>
                       );
                     })()}
-                  </div>
-                )}
+                </div>
 
                 {/* Seller Trust & Ratings Card */}
                 <div className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD5] space-y-3 shadow-2xs">
