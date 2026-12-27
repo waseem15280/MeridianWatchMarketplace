@@ -33,7 +33,7 @@ public class WatchListing : BaseAuditableEntity<int>
 
     public decimal? OriginalPrice { get; set; }
 
-    public string Currency { get; set; } = "USD";
+    public string Currency { get; set; } = "INR";
 
     public string Condition { get; set; } = string.Empty;
 

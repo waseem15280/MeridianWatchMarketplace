@@ -95,6 +95,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyWatchMarketplace.ServiceC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyWatchMarketplace.ServiceCenter.Api", "services\ServiceCenter\MyWatchMarketplace.ServiceCenter.Api\MyWatchMarketplace.ServiceCenter.Api.csproj", "{F9CB1EEF-DA29-4523-8CEE-F75224D4C5B8}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MarketingAgent", "MarketingAgent", "{C2B9848D-7BC4-7125-9BD0-3A12917DD5CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyWatchMarketplace.MarketingAgent.Api", "services\MarketingAgent\MyWatchMarketplace.MarketingAgent.Api\MyWatchMarketplace.MarketingAgent.Api.csproj", "{4417856B-889D-47A6-A3B4-00CF35815601}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -525,6 +529,18 @@ Global
 		{F9CB1EEF-DA29-4523-8CEE-F75224D4C5B8}.Release|x64.Build.0 = Release|Any CPU
 		{F9CB1EEF-DA29-4523-8CEE-F75224D4C5B8}.Release|x86.ActiveCfg = Release|Any CPU
 		{F9CB1EEF-DA29-4523-8CEE-F75224D4C5B8}.Release|x86.Build.0 = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|x64.Build.0 = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Debug|x86.Build.0 = Debug|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|x64.ActiveCfg = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|x64.Build.0 = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|x86.ActiveCfg = Release|Any CPU
+		{4417856B-889D-47A6-A3B4-00CF35815601}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -573,5 +589,7 @@ Global
 		{119B4721-F9E0-4BC4-BE08-4059B0CFEEB5} = {D5B3B14F-961D-EA68-C7F0-EAEB12410265}
 		{60F070B9-6780-4051-86B3-319DA5485BB8} = {D5B3B14F-961D-EA68-C7F0-EAEB12410265}
 		{F9CB1EEF-DA29-4523-8CEE-F75224D4C5B8} = {D5B3B14F-961D-EA68-C7F0-EAEB12410265}
+		{C2B9848D-7BC4-7125-9BD0-3A12917DD5CC} = {5854FF58-B8C5-05C6-5BF2-ACE42193F22B}
+		{4417856B-889D-47A6-A3B4-00CF35815601} = {C2B9848D-7BC4-7125-9BD0-3A12917DD5CC}
 	EndGlobalSection
 EndGlobal

@@ -212,6 +212,30 @@ services:
       - thc-marketplace-network
 
   # =========================================================================
+  # 9b. Marketing Agent API (Gemini HMT AI Studio, :5109)
+  # =========================================================================
+  marketing-agent-api:
+    build:
+      context: ./backend
+      dockerfile: services/MarketingAgent/Dockerfile
+    container_name: thc-marketing-agent-api
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__MarketingAgentDbConnection=${CONNECTION_STRINGS_MARKETING_AGENT:-Host=postgres;Port=5432;Database=MarketingAgentDb;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}}
+      - Services__MarketplaceUrl=http://marketplace-api:8080
+      - Gemini__ApiKey=${GEMINI_API_KEY:-}
+      - Gemini__Model=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      marketplace-api:
+        condition: service_started
+    networks:
+      - thc-marketplace-network
+
+  # =========================================================================
   # 10. YARP API Gateway (:5000)
   # =========================================================================
   api-gateway:
@@ -234,6 +258,7 @@ services:
       - ReverseProxy__Clusters__user-management-cluster__Destinations__user-management-destination__Address=http://user-management-api:8080
       - ReverseProxy__Clusters__email-service-cluster__Destinations__email-service-destination__Address=http://email-service-api:8080
       - ReverseProxy__Clusters__service-center-cluster__Destinations__service-center-destination__Address=http://service-center-api:8080
+      - ReverseProxy__Clusters__marketing-cluster__Destinations__marketing-destination__Address=http://marketing-agent-api:8080
     ports:
       - "5000:8080"
     depends_on:
@@ -252,6 +277,8 @@ services:
       email-service-api:
         condition: service_started
       service-center-api:
+        condition: service_started
+      marketing-agent-api:
         condition: service_started
     networks:
       - thc-marketplace-network

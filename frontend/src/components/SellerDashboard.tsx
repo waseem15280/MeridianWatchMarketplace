@@ -25,6 +25,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { WatchListing, CollectionWatch } from '../types';
+import { SocialAiPanel } from './SocialAiPanel';
 
 export const SellerDashboard: React.FC = () => {
   const {
@@ -46,7 +47,7 @@ export const SellerDashboard: React.FC = () => {
     setIsSellerAppModalOpen
   } = useMarketplace();
 
-  const [activeSubTab, setActiveSubTab] = useState<'listings' | 'from-collection' | 'reviews'>('listings');
+  const [activeSubTab, setActiveSubTab] = useState<'listings' | 'from-collection' | 'reviews' | 'social-ai'>('listings');
   const [collectionImportPrice, setCollectionImportPrice] = useState<{ [id: string]: number }>({});
   const [replyInput, setReplyInput] = useState<{ [reviewId: string]: string }>({});
 
@@ -274,6 +275,19 @@ export const SellerDashboard: React.FC = () => {
         >
           <Star className="w-3.5 h-3.5 fill-[#967139] text-[#967139]" />
           <span>Buyer Reviews & Ratings ({myReviews.length})</span>
+        </button>
+
+        <button
+          id="seller-tab-social-ai"
+          onClick={() => setActiveSubTab('social-ai')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+            activeSubTab === 'social-ai'
+              ? 'bg-[#1C1917] text-[#FAF8F5] shadow-sm'
+              : 'bg-[#FAF8F5] text-[#57534E] border border-[#D8D0C5] hover:bg-[#EDE8E0]'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#967139]" />
+          <span>Social AI Studio</span>
         </button>
       </div>
 
@@ -676,6 +690,15 @@ export const SellerDashboard: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* Tab 4: Social AI Studio */}
+      {activeSubTab === 'social-ai' && (
+        <SocialAiPanel
+          sellerId={Number(currentUser.id)}
+          listings={myListings}
+          showToast={showToast}
+        />
       )}
     </div>
   );
