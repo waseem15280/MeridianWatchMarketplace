@@ -252,7 +252,7 @@ interface MarketplaceContextType {
   
   // Service Center (Watch Repair Service)
   serviceRequests: ServiceRequest[];
-  createServiceRequest: (data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>) => Promise<ServiceRequest>;
+  createServiceRequest: (data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>) => Promise<ServiceRequest | null>;
   transitionServiceRequest: (id: number, payload: TransitionRequestPayload) => Promise<boolean>;
   
   // Filters & Search
@@ -2662,56 +2662,50 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Service Center (Watch Repair Service Workflow Engine)
   const createServiceRequest = async (
     data: Omit<ServiceRequest, 'id' | 'currentState' | 'createdAt' | 'updatedAt' | 'auditLogs'>
-  ): Promise<ServiceRequest> => {
-    const newRequest: ServiceRequest = {
-      ...data,
-      id: Date.now(),
-      currentState: 'ServiceRequestCreated',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      auditLogs: [
-        {
-          id: Date.now(),
-          serviceRequestId: Date.now(),
-          fromState: 'ServiceRequestCreated',
-          toState: 'ServiceRequestCreated',
-          action: 'Service Request Created',
-          triggeredByUserId: currentUser.id,
-          triggeredByName: currentUser.name,
-          triggeredByRole: currentUser.role,
-          notes: 'Initial watch repair service request submitted.',
-          timestamp: new Date().toISOString()
-        }
-      ]
-    };
-
-    setServiceRequests((prev) => [newRequest, ...prev]);
-    showToast('Service Request Created', `Diagnostic request for ${data.watchBrand} ${data.watchModel} initiated.`, 'success');
-
-    if (isGatewayConnected) {
-      try {
-        const res = await serviceCenterApi.createServiceRequest({
-          userId: currentUser.id,
-          customerName: currentUser.name,
-          customerEmail: currentUser.email,
-          customerPhone: data.customerPhone || currentUser.phone,
-          watchBrand: data.watchBrand,
-          watchModel: data.watchModel,
-          movementType: data.movementType,
-          isWorking: data.isWorking,
-          glassChangeRequired: data.glassChangeRequired,
-          issueDescription: data.issueDescription
-        });
-        if (res && res.id) {
-          setServiceRequests((prev) => prev.map((r) => (r.id === newRequest.id ? res : r)));
-          return res;
-        }
-      } catch (err) {
-        console.warn('Failed to persist service request to ServiceCenter microservice', err);
-      }
+  ): Promise<ServiceRequest | null> => {
+    if (!isGatewayConnected) {
+      showToast(
+        'Service Unavailable',
+        'Backend API Gateway is not connected. Please ensure the Service Center service is running.',
+        'error'
+      );
+      return null;
     }
 
-    return newRequest;
+    try {
+      const res = await serviceCenterApi.createServiceRequest({
+        userId: currentUser.id,
+        customerName: currentUser.name,
+        customerEmail: currentUser.email,
+        customerPhone: data.customerPhone || currentUser.phone,
+        watchBrand: data.watchBrand,
+        watchModel: data.watchModel,
+        movementType: data.movementType,
+        isWorking: data.isWorking,
+        glassChangeRequired: data.glassChangeRequired,
+        issueDescription: data.issueDescription
+      });
+      if (res && res.id) {
+        setServiceRequests((prev) => [res, ...prev]);
+        showToast(
+          'Service Request Created',
+          `Diagnostic request for ${data.watchBrand} ${data.watchModel} initiated.`,
+          'success'
+        );
+        return res;
+      }
+
+      showToast('Service Request Failed', 'Unexpected empty response from Service Center.', 'error');
+      return null;
+    } catch (err: any) {
+      console.warn('Failed to persist service request to ServiceCenter microservice', err);
+      const errMsg =
+        err?.data?.message ||
+        err?.message ||
+        'Could not save service request. Please ensure Service Center backend is running.';
+      showToast('Service Request Failed', errMsg, 'error');
+      return null;
+    }
   };
 
   const transitionServiceRequest = async (
@@ -2719,62 +2713,31 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     payload: TransitionRequestPayload
   ): Promise<boolean> => {
     const targetState = payload.targetState as ServiceWorkflowState;
-    const nowIso = new Date().toISOString();
 
-    setServiceRequests((prev) =>
-      prev.map((r) => {
-        if (r.id === id) {
-          const audit: ServiceRequestAuditLog = {
-            id: Date.now(),
-            serviceRequestId: r.id,
-            fromState: r.currentState,
-            toState: targetState,
-            action: payload.action,
-            triggeredByUserId: payload.userId,
-            triggeredByName: payload.userName,
-            triggeredByRole: payload.userRole,
-            notes: payload.notes || payload.rejectionReason,
-            timestamp: nowIso
-          };
-
-          return {
-            ...r,
-            currentState: targetState,
-            estimatedPrice: payload.estimatedPrice ?? r.estimatedPrice,
-            rejectionReason: payload.rejectionReason ?? r.rejectionReason,
-            courierCompany: payload.courierCompany ?? r.courierCompany,
-            trackingNumber: payload.trackingNumber ?? r.trackingNumber,
-            returnCourierCompany: payload.returnCourierCompany ?? r.returnCourierCompany,
-            returnTrackingNumber: payload.returnTrackingNumber ?? r.returnTrackingNumber,
-            serviceNotes: payload.notes
-              ? (r.serviceNotes ? `${r.serviceNotes}\n[${new Date().toLocaleDateString()}] ${payload.notes}` : payload.notes)
-              : r.serviceNotes,
-            updatedAt: nowIso,
-            auditLogs: [audit, ...(r.auditLogs || [])]
-          };
-        }
-        return r;
-      })
-    );
-
-    showToast('Workflow Updated', `Watch transitioned to '${targetState}'.`, 'success');
-
-    if (isGatewayConnected) {
-      try {
-        const res = await serviceCenterApi.transitionServiceRequest(id, payload);
-        if (res && res.id) {
-          setServiceRequests((prev) => prev.map((r) => (r.id === id ? res : r)));
-          return true;
-        }
-      } catch (err: any) {
-        console.warn('Failed to transition service request in ServiceCenter microservice', err);
-        const errMsg = err?.data?.message || err?.message || 'Workflow transition failed.';
-        showToast('Transition Warning', errMsg, 'warning');
-        return false;
-      }
+    if (!isGatewayConnected) {
+      showToast(
+        'Service Unavailable',
+        'Backend API Gateway is not connected. Cannot update workflow state.',
+        'error'
+      );
+      return false;
     }
 
-    return true;
+    try {
+      const res = await serviceCenterApi.transitionServiceRequest(id, payload);
+      if (res && res.id) {
+        setServiceRequests((prev) => prev.map((r) => (r.id === id ? res : r)));
+        showToast('Workflow Updated', `Watch transitioned to '${targetState}'.`, 'success');
+        return true;
+      }
+      showToast('Transition Failed', 'Unexpected response from Service Center.', 'error');
+      return false;
+    } catch (err: any) {
+      console.warn('Failed to transition service request in ServiceCenter microservice', err);
+      const errMsg = err?.data?.message || err?.message || 'Workflow transition failed.';
+      showToast('Transition Failed', errMsg, 'error');
+      return false;
+    }
   };
 
   // Compare

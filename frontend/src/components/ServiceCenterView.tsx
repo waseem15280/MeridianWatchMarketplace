@@ -116,7 +116,7 @@ export const ServiceCenterView: React.FC = () => {
       return;
     }
 
-    await createServiceRequest({
+    const created = await createServiceRequest({
       userId: String(currentUser.id),
       customerName: currentUser.name,
       customerEmail: currentUser.email,
@@ -129,9 +129,11 @@ export const ServiceCenterView: React.FC = () => {
       issueDescription: newIssueDesc.trim()
     });
 
-    setIsCreateModalOpen(false);
-    setNewModel('');
-    setNewIssueDesc('');
+    if (created) {
+      setIsCreateModalOpen(false);
+      setNewModel('');
+      setNewIssueDesc('');
+    }
   };
 
   // Open action modal
