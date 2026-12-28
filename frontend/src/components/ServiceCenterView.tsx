@@ -60,7 +60,7 @@ export const ServiceCenterView: React.FC = () => {
   const [newPhone, setNewPhone] = useState(currentUser?.phone || '');
 
   // Action form states
-  const [estimatedPriceInput, setEstimatedPriceInput] = useState<number>(350);
+  const [estimatedPriceInput, setEstimatedPriceInput] = useState<string>('350');
   const [actionNotesInput, setActionNotesInput] = useState('');
   const [courierCompanyInput, setCourierCompanyInput] = useState('DTDC');
   const [trackingNumberInput, setTrackingNumberInput] = useState('');
@@ -142,7 +142,7 @@ export const ServiceCenterView: React.FC = () => {
     setActionModalType(type);
     setActionNotesInput('');
     if (type === 'accept') {
-      setEstimatedPriceInput(request.estimatedPrice || 25000);
+      setEstimatedPriceInput(request.estimatedPrice ? String(request.estimatedPrice) : '');
     } else if (type === 'ship') {
       setCourierCompanyInput('Blue Dart Express');
       setTrackingNumberInput('');
@@ -158,7 +158,8 @@ export const ServiceCenterView: React.FC = () => {
     if (!selectedRequestForAction || !actionModalType) return;
 
     if (actionModalType === 'accept') {
-      if (estimatedPriceInput <= 0) {
+      const parsedPrice = Number(estimatedPriceInput);
+      if (!estimatedPriceInput.trim() || Number.isNaN(parsedPrice) || parsedPrice <= 0) {
         showToast('Error', 'Please enter a valid estimated price quote.', 'warning');
         return;
       }
@@ -168,7 +169,7 @@ export const ServiceCenterView: React.FC = () => {
         userId: String(currentUser.id),
         userName: currentUser.name,
         userRole: currentUser.role,
-        estimatedPrice: Number(estimatedPriceInput),
+        estimatedPrice: parsedPrice,
         notes: actionNotesInput.trim() || 'Service request approved with preliminary estimate.'
       });
     } else if (actionModalType === 'reject') {
@@ -916,10 +917,11 @@ export const ServiceCenterView: React.FC = () => {
                     <input
                       type="number"
                       required
-                      min={100}
-                      step={500}
+                      min={1}
+                      step="any"
+                      placeholder="Enter estimated amount (e.g. 500)"
                       value={estimatedPriceInput}
-                      onChange={(e) => setEstimatedPriceInput(Number(e.target.value))}
+                      onChange={(e) => setEstimatedPriceInput(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#D8D0C5] text-[#1C1917] font-mono font-bold text-sm focus:outline-none focus:ring-1 focus:ring-[#85642F]"
                     />
                   </div>

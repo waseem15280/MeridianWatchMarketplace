@@ -7,6 +7,11 @@ using MyWatchMarketplace.ServiceCenter.Domain.Enums;
 using MyWatchMarketplace.ServiceCenter.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")) &&
+    string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:5108");
+}
 
 // Add services
 builder.Services.AddOpenApi();
