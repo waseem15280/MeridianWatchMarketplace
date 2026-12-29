@@ -83,6 +83,13 @@ jobs:
             dockerfile: ./backend/services/ServiceCenter/Dockerfile
 
           # ---------------------------------------------------------------
+          # Marketing Agent
+          # ---------------------------------------------------------------
+          - name: marketing-agent-api
+            context: ./backend
+            dockerfile: ./backend/services/MarketingAgent/Dockerfile
+
+          # ---------------------------------------------------------------
           # YARP API Gateway
           # ---------------------------------------------------------------
           - name: api-gateway
